@@ -1,3 +1,8 @@
+## 0.1.2
+
+- Homepage now points to the Flutter guide: https://zackion-ai.com/flutter
+- Repository link points to the `main` branch.
+
 ## 0.1.1
 
 - Shorter pub.dev description; repository and issue tracker links.

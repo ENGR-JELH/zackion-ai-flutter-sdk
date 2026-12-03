@@ -1,0 +1,32 @@
+name: zackion_ai
+description: >-
+  Add your Zackion AI chatbot to any Flutter app with one chatbot key. Ready-made
+  chat UI with streaming replies, suggested questions, appointment booking and
+  live hand-off to your team.
+version: 0.1.0
+homepage: https://zackion-ai.com
+documentation: https://zackion-ai.com/guide
+topics:
+  - chatbot
+  - ai
+  - chat
+  - customer-support
+  - widget
+
+environment:
+  sdk: ^3.6.0
+  flutter: ">=3.27.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cryptography: ^2.7.0
+  flutter_svg: ^2.0.10
+  http: ^1.2.0
+  shared_preferences: ^2.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+

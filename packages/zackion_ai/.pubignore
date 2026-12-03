@@ -1,0 +1,15 @@
+.dart_tool/
+.packages
+build/
+pubspec.lock
+.flutter-plugins
+.flutter-plugins-dependencies
+.idea/
+*.iml
+.DS_Store
+.env*
+example/ios/Flutter/
+example/android/local.properties
+
+# Not part of the zackion_ai upload (published separately / dev only).
+tool/

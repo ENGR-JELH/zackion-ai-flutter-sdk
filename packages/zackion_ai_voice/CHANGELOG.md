@@ -1,3 +1,9 @@
+## 0.1.1
+
+- Example app (`example/`).
+- Repository and issue tracker links; standard Dart formatting.
+- Tested minimum dependency versions (`record` 6.1, `flutter_pcm_sound` 3.3). Stays on `record` 6 so apps on Flutter older than 3.44 can use it.
+
 ## 0.1.0
 
 - First release: voice calls for `zackion_ai` (Gemini Live and OpenAI Realtime, chosen in Zackion AI).

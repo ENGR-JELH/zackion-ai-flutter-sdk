@@ -7,7 +7,8 @@ import 'package:zackion_ai/src/text.dart';
 void main() {
   group('parseWelcome', () {
     test('splits suggestions from the welcome text', () {
-      final w = parseWelcome('Hi there! {"suggestions": ["Prices?", "Opening hours"]}');
+      final w = parseWelcome(
+          'Hi there! {"suggestions": ["Prices?", "Opening hours"]}');
       expect(w.text, 'Hi there!');
       expect(w.suggestions, ['Prices?', 'Opening hours']);
     });
@@ -18,17 +19,23 @@ void main() {
 
   group('parseSuggestions', () {
     test('reads the list after a heading', () {
-      const reply = 'We open at 9am.\n\nYou might also ask:\n- Do you deliver?\n- Where are you located?\n- Can I pay by GCash?';
-      expect(parseSuggestions(reply), ['Do you deliver?', 'Where are you located?', 'Can I pay by GCash?']);
+      const reply =
+          'We open at 9am.\n\nYou might also ask:\n- Do you deliver?\n- Where are you located?\n- Can I pay by GCash?';
+      expect(parseSuggestions(reply),
+          ['Do you deliver?', 'Where are you located?', 'Can I pay by GCash?']);
       expect(stripSuggestions(reply), 'We open at 9am.');
     });
     test('keeps an earlier list in the answer', () {
       const reply =
           "Here's our menu:\n\n- Latte — ₱160\n- Cheesecake — ₱180\n\nYou might also ask:\n- Do you have vegan options?\n- Can I book a table?";
-      expect(stripSuggestions(reply), "Here's our menu:\n\n- Latte — ₱160\n- Cheesecake — ₱180");
+      expect(stripSuggestions(reply),
+          "Here's our menu:\n\n- Latte — ₱160\n- Cheesecake — ₱180");
     });
     test('falls back to a trailing bullet list, max 3', () {
-      expect(parseSuggestions('Sure.\n- one item\n- two item\n- three item\n- four item'), hasLength(3));
+      expect(
+          parseSuggestions(
+              'Sure.\n- one item\n- two item\n- three item\n- four item'),
+          hasLength(3));
     });
     test('skips long suggestions', () {
       expect(parseSuggestions('Ok\n- ${'x' * 60}'), isEmpty);
@@ -36,7 +43,8 @@ void main() {
   });
 
   test('stripTokens removes control tokens', () {
-    expect(stripTokens('Let me open the form.\n[[BOOKING]]'), 'Let me open the form.');
+    expect(stripTokens('Let me open the form.\n[[BOOKING]]'),
+        'Let me open the form.');
     expect(stripTokens('Connecting you. [[HANDOFF]]'), 'Connecting you.');
   });
 

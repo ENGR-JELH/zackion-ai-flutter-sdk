@@ -73,22 +73,28 @@ class ZackionChatColors {
   factory ZackionChatColors.of(ZackionChatConfig config) {
     final accent = config.bubbleFrom;
     final isAuto = config.themeMode == 'auto';
-    final dark = config.themeMode == 'dark' || (isAuto && hexLuminance(accent) < 0.45);
+    final dark =
+        config.themeMode == 'dark' || (isAuto && hexLuminance(accent) < 0.45);
     Color pick(int darkHex, int lightHex, double weight) {
       final base = Color(dark ? darkHex : lightHex);
       return isAuto ? mixColor(base, accent, weight) : base;
     }
 
     final header = config.headerGradient
-        ? cssLinearGradient(config.headerAngle, config.headerFrom, config.headerTo)
+        ? cssLinearGradient(
+            config.headerAngle, config.headerFrom, config.headerTo)
         : LinearGradient(colors: [config.headerFrom, config.headerFrom]);
     final button = config.bubbleGradient
-        ? cssLinearGradient(config.bubbleAngle, config.bubbleFrom, config.bubbleTo)
+        ? cssLinearGradient(
+            config.bubbleAngle, config.bubbleFrom, config.bubbleTo)
         : LinearGradient(colors: [config.bubbleFrom, config.bubbleFrom]);
-    final userFrom = config.bubbleGradient ? mixColor(config.bubbleFrom, Colors.white, dark ? 0.18 : 0.1) : config.bubbleFrom;
+    final userFrom = config.bubbleGradient
+        ? mixColor(config.bubbleFrom, Colors.white, dark ? 0.18 : 0.1)
+        : config.bubbleFrom;
     return ZackionChatColors(
       dark: dark,
-      background: pick(0xFF0F172A, 0xFFFFFFFF, isAuto ? (dark ? 0.15 : 0.06) : 0),
+      background:
+          pick(0xFF0F172A, 0xFFFFFFFF, isAuto ? (dark ? 0.15 : 0.06) : 0),
       text: dark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A),
       mutedText: dark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
       border: pick(0xFF334155, 0xFFE5E7EB, 0.12),
@@ -111,16 +117,19 @@ class ZackionChatColors {
 double hexLuminance(Color c) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
 
 /// The website's `mixColor(base, overlay, weight)`.
-Color mixColor(Color base, Color overlay, double weight) => Color.lerp(base, overlay, weight)!.withValues(alpha: 1);
+Color mixColor(Color base, Color overlay, double weight) =>
+    Color.lerp(base, overlay, weight)!.withValues(alpha: 1);
 
 /// Dark text on light colors, white on dark (website threshold 0.55).
-Color contrastOn(Color c) => hexLuminance(c) > 0.55 ? const Color(0xFF0F172A) : Colors.white;
+Color contrastOn(Color c) =>
+    hexLuminance(c) > 0.55 ? const Color(0xFF0F172A) : Colors.white;
 
 /// A CSS `linear-gradient(<deg>deg, from, to)` as a Flutter gradient.
 LinearGradient cssLinearGradient(double degrees, Color from, Color to) {
   final r = degrees * math.pi / 180;
   final dx = math.sin(r), dy = -math.cos(r);
-  return LinearGradient(begin: Alignment(-dx, -dy), end: Alignment(dx, dy), colors: [from, to]);
+  return LinearGradient(
+      begin: Alignment(-dx, -dy), end: Alignment(dx, dy), colors: [from, to]);
 }
 
 /// The website's glow: two soft shadows of [size] and 0.6 × [size].

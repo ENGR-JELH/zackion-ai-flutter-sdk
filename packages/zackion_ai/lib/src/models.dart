@@ -12,7 +12,11 @@ enum ZackionRole {
 /// One message in the conversation.
 class ZackionMessage {
   /// Creates a message.
-  const ZackionMessage({required this.role, required this.content, this.human = false, this.error = false});
+  const ZackionMessage(
+      {required this.role,
+      required this.content,
+      this.human = false,
+      this.error = false});
 
   /// Who wrote it.
   final ZackionRole role;
@@ -39,10 +43,12 @@ class ZackionMessage {
   String get displayText => isUser ? content : stripTokens(content);
 
   /// Returns a copy with new [content].
-  ZackionMessage withContent(String content, {bool? error}) => ZackionMessage(role: role, content: content, human: human, error: error ?? this.error);
+  ZackionMessage withContent(String content, {bool? error}) => ZackionMessage(
+      role: role, content: content, human: human, error: error ?? this.error);
 
   /// For local persistence.
-  Map<String, dynamic> toJson() => {'role': role.name, 'content': content, if (human) 'human': true};
+  Map<String, dynamic> toJson() =>
+      {'role': role.name, 'content': content, if (human) 'human': true};
 
   /// From local persistence.
   factory ZackionMessage.fromJson(Map<String, dynamic> j) => ZackionMessage(
@@ -74,7 +80,8 @@ enum ZackionHandoffStatus {
 /// A progress update while the AI writes its reply.
 class ZackionReplyUpdate {
   /// Creates an update.
-  const ZackionReplyUpdate({this.text, this.conversationId, this.handoff, this.done = false});
+  const ZackionReplyUpdate(
+      {this.text, this.conversationId, this.handoff, this.done = false});
 
   /// The reply so far (whole text, not a delta). Null if unchanged.
   final String? text;
@@ -93,7 +100,8 @@ class ZackionReplyUpdate {
 /// Result of asking for a person.
 class ZackionHandoffResult {
   /// Creates a result.
-  const ZackionHandoffResult({required this.status, this.conversationId, this.notice});
+  const ZackionHandoffResult(
+      {required this.status, this.conversationId, this.notice});
 
   /// New hand-off status.
   final ZackionHandoffStatus status;
@@ -108,7 +116,8 @@ class ZackionHandoffResult {
 /// New hand-off status and team replies since the last poll.
 class ZackionHandoffUpdate {
   /// Creates an update.
-  const ZackionHandoffUpdate({required this.status, this.messages = const [], this.notice});
+  const ZackionHandoffUpdate(
+      {required this.status, this.messages = const [], this.notice});
 
   /// Current status (`none` = the team handed the chat back to the AI).
   final ZackionHandoffStatus status;
@@ -123,7 +132,12 @@ class ZackionHandoffUpdate {
 /// A bookable service.
 class ZackionBookingService {
   /// Creates a service.
-  const ZackionBookingService({required this.id, required this.name, required this.durationMin, this.description, this.priceLabel});
+  const ZackionBookingService(
+      {required this.id,
+      required this.name,
+      required this.durationMin,
+      this.description,
+      this.priceLabel});
 
   /// Service id.
   final String id;
@@ -141,7 +155,8 @@ class ZackionBookingService {
   final String? priceLabel;
 
   /// Parses the API value.
-  factory ZackionBookingService.fromJson(Map<String, dynamic> j) => ZackionBookingService(
+  factory ZackionBookingService.fromJson(Map<String, dynamic> j) =>
+      ZackionBookingService(
         id: '${j['id']}',
         name: '${j['name'] ?? ''}',
         durationMin: (j['durationMin'] as num?)?.toInt() ?? 0,
@@ -153,7 +168,8 @@ class ZackionBookingService {
 /// Services and open dates for the booking form.
 class ZackionBookingOptions {
   /// Creates options.
-  const ZackionBookingOptions({required this.timezone, required this.services, required this.dates});
+  const ZackionBookingOptions(
+      {required this.timezone, required this.services, required this.dates});
 
   /// The business's timezone (IANA name). Times are shown in it.
   final String timezone;
@@ -180,7 +196,11 @@ class ZackionBookingSlot {
 /// A confirmed booking.
 class ZackionBooking {
   /// Creates a booking.
-  const ZackionBooking({required this.id, required this.serviceName, required this.when, required this.email});
+  const ZackionBooking(
+      {required this.id,
+      required this.serviceName,
+      required this.when,
+      required this.email});
 
   /// Booking id.
   final String id;
@@ -198,7 +218,8 @@ class ZackionBooking {
 /// Details the visitor enters to book.
 class ZackionVisitorDetails {
   /// Creates details.
-  const ZackionVisitorDetails({required this.name, required this.email, this.phone, this.notes});
+  const ZackionVisitorDetails(
+      {required this.name, required this.email, this.phone, this.notes});
 
   /// Full name.
   final String name;

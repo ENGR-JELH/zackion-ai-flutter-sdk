@@ -17,7 +17,8 @@ import 'package:zackion_ai/zackion_ai.dart';
 import 'src/call.dart';
 import 'src/call_screen.dart';
 
-export 'src/audio.dart' show PcmVoicePlayer, RecordVoiceMic, VoiceMic, VoicePlayer;
+export 'src/audio.dart'
+    show PcmVoicePlayer, RecordVoiceMic, VoiceMic, VoicePlayer;
 export 'src/call.dart' show VoiceCallPhase, VoiceLine, ZackionVoiceCall;
 export 'src/call_screen.dart' show ZackionVoiceCallScreen;
 
@@ -27,12 +28,15 @@ class ZackionVoice implements ZackionVoiceCalls {
   ZackionVoice();
 
   @override
-  Future<void> startCall(BuildContext context, ZackionChatController chat) => Navigator.of(context).push<void>(MaterialPageRoute(
+  Future<void> startCall(BuildContext context, ZackionChatController chat) =>
+      Navigator.of(context).push<void>(MaterialPageRoute(
         fullscreenDialog: true,
         builder: (_) => ZackionVoiceCallScreen(call: ZackionVoiceCall(chat)),
       ));
 
   /// Starts a call from your own button (no chat open needed).
-  static Future<void> call(BuildContext context, {String? chatbotKey, String? baseUrl}) =>
-      ZackionVoice().startCall(context, ZackionChat.controller(chatbotKey, baseUrl));
+  static Future<void> call(BuildContext context,
+          {String? chatbotKey, String? baseUrl}) =>
+      ZackionVoice()
+          .startCall(context, ZackionChat.controller(chatbotKey, baseUrl));
 }

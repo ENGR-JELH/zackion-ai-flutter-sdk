@@ -8,7 +8,8 @@ typedef ZackionLinkTap = void Function(Uri url);
 /// lists, `#` headings, **bold**, *italic*, `code` and [links](https://…).
 class ZackionMessageText extends StatefulWidget {
   /// Creates the text.
-  const ZackionMessageText(this.text, {super.key, required this.style, this.linkColor, this.onLinkTap});
+  const ZackionMessageText(this.text,
+      {super.key, required this.style, this.linkColor, this.onLinkTap});
 
   /// Markdown text.
   final String text;
@@ -51,11 +52,16 @@ class _ZackionMessageTextState extends State<ZackionMessageText> {
     for (final m in _inline.allMatches(s)) {
       if (m.start > i) out.add(TextSpan(text: s.substring(i, m.start)));
       if (m.group(1) != null || m.group(2) != null) {
-        out.add(TextSpan(text: m.group(1) ?? m.group(2), style: const TextStyle(fontWeight: FontWeight.w700)));
+        out.add(TextSpan(
+            text: m.group(1) ?? m.group(2),
+            style: const TextStyle(fontWeight: FontWeight.w700)));
       } else if (m.group(3) != null) {
         out.add(TextSpan(
           text: m.group(3),
-          style: TextStyle(fontFamily: 'monospace', fontSize: (base.fontSize ?? 14) * 0.92, backgroundColor: base.color?.withValues(alpha: 0.08)),
+          style: TextStyle(
+              fontFamily: 'monospace',
+              fontSize: (base.fontSize ?? 14) * 0.92,
+              backgroundColor: base.color?.withValues(alpha: 0.08)),
         ));
       } else if (m.group(4) != null || m.group(7) != null) {
         final label = m.group(4) ?? m.group(7)!;
@@ -68,10 +74,15 @@ class _ZackionMessageTextState extends State<ZackionMessageText> {
         out.add(TextSpan(
           text: label,
           recognizer: rec,
-          style: TextStyle(color: widget.linkColor ?? base.color, decoration: TextDecoration.underline, fontWeight: FontWeight.w600),
+          style: TextStyle(
+              color: widget.linkColor ?? base.color,
+              decoration: TextDecoration.underline,
+              fontWeight: FontWeight.w600),
         ));
       } else if (m.group(6) != null) {
-        out.add(TextSpan(text: m.group(6), style: const TextStyle(fontStyle: FontStyle.italic)));
+        out.add(TextSpan(
+            text: m.group(6),
+            style: const TextStyle(fontStyle: FontStyle.italic)));
       }
       i = m.end;
     }
@@ -89,7 +100,8 @@ class _ZackionMessageTextState extends State<ZackionMessageText> {
 
     void flush() {
       if (para.isEmpty) return;
-      blocks.add(Text.rich(TextSpan(style: base, children: _spans(para.join('\n'), base))));
+      blocks.add(Text.rich(
+          TextSpan(style: base, children: _spans(para.join('\n'), base))));
       para.clear();
     }
 
@@ -106,11 +118,15 @@ class _ZackionMessageTextState extends State<ZackionMessageText> {
         final body = bullet?.group(1) ?? numbered!.group(2)!;
         blocks.add(Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           SizedBox(width: 18, child: Text(marker, style: base)),
-          Expanded(child: Text.rich(TextSpan(style: base, children: _spans(body, base)))),
+          Expanded(
+              child: Text.rich(
+                  TextSpan(style: base, children: _spans(body, base)))),
         ]));
       } else if (heading != null) {
         flush();
-        blocks.add(Text.rich(TextSpan(style: base.copyWith(fontWeight: FontWeight.w700), children: _spans(heading.group(1)!, base))));
+        blocks.add(Text.rich(TextSpan(
+            style: base.copyWith(fontWeight: FontWeight.w700),
+            children: _spans(heading.group(1)!, base))));
       } else {
         para.add(line);
       }
@@ -122,7 +138,9 @@ class _ZackionMessageTextState extends State<ZackionMessageText> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (var i = 0; i < blocks.length; i++) Padding(padding: EdgeInsets.only(top: i == 0 ? 0 : 4), child: blocks[i]),
+        for (var i = 0; i < blocks.length; i++)
+          Padding(
+              padding: EdgeInsets.only(top: i == 0 ? 0 : 4), child: blocks[i]),
       ],
     );
   }

@@ -10,8 +10,12 @@ Future<ZackionChatController> pump(WidgetTester t, FakeServer s) async {
   t.view.physicalSize = const Size(900, 2000);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
-  final c = ZackionChatController(chatbotKey: 'good-key', client: ZackionClient(baseUrl: 'https://api.test', httpClient: s.client), persist: false);
-  await t.pumpWidget(MaterialApp(home: Scaffold(body: ZackionChatView(controller: c))));
+  final c = ZackionChatController(
+      chatbotKey: 'good-key',
+      client: ZackionClient(baseUrl: 'https://api.test', httpClient: s.client),
+      persist: false);
+  await t.pumpWidget(
+      MaterialApp(home: Scaffold(body: ZackionChatView(controller: c))));
   await t.runAsync(() => c.init());
   await t.pumpAndSettle();
   return c;
@@ -39,16 +43,19 @@ void main() {
     });
     await t.pumpAndSettle();
     expect(find.text('Hours?'), findsOneWidget);
-    expect(find.textContaining('9am to 6pm', findRichText: true), findsOneWidget);
+    expect(
+        find.textContaining('9am to 6pm', findRichText: true), findsOneWidget);
   });
 
   testWidgets('booking flow from [[BOOKING]] to confirmation', (t) async {
-    final s = FakeServer(booking: true, reply: 'Sure! Pick a time. [[BOOKING]]');
+    final s =
+        FakeServer(booking: true, reply: 'Sure! Pick a time. [[BOOKING]]');
     final c = await pump(t, s);
     await t.runAsync(() => c.send('Book a haircut'));
     await t.pumpAndSettle();
     expect(find.text('Book an appointment'), findsOneWidget);
-    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+    await t
+        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
     await t.pumpAndSettle();
 
     // One service → straight to days.
@@ -56,19 +63,23 @@ void main() {
     await t.ensureVisible(find.text('Dec 8'));
     await t.pumpAndSettle();
     await t.tap(find.text('Dec 8'));
-    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+    await t
+        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
     await t.pumpAndSettle();
     await t.ensureVisible(find.text('10:00 AM'));
     await t.pumpAndSettle();
     await t.tap(find.text('10:00 AM'));
     await t.pumpAndSettle();
 
-    await t.enterText(find.widgetWithText(TextFormField, 'Your name'), 'Test Visitor');
-    await t.enterText(find.widgetWithText(TextFormField, 'Email'), 'visitor@example.com');
+    await t.enterText(
+        find.widgetWithText(TextFormField, 'Your name'), 'Test Visitor');
+    await t.enterText(
+        find.widgetWithText(TextFormField, 'Email'), 'visitor@example.com');
     await t.ensureVisible(find.text('Confirm booking'));
     await t.pumpAndSettle();
     await t.tap(find.text('Confirm booking'));
-    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+    await t
+        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
     await t.pumpAndSettle();
 
     expect(s.bookings.single['name'], 'Test Visitor');
@@ -78,8 +89,13 @@ void main() {
 
   testWidgets('error state offers retry', (t) async {
     final s = FakeServer();
-    final c = ZackionChatController(chatbotKey: 'missing', client: ZackionClient(baseUrl: 'https://api.test', httpClient: s.client), persist: false);
-    await t.pumpWidget(MaterialApp(home: Scaffold(body: ZackionChatView(controller: c))));
+    final c = ZackionChatController(
+        chatbotKey: 'missing',
+        client:
+            ZackionClient(baseUrl: 'https://api.test', httpClient: s.client),
+        persist: false);
+    await t.pumpWidget(
+        MaterialApp(home: Scaffold(body: ZackionChatView(controller: c))));
     await t.runAsync(() => c.init());
     await t.pumpAndSettle();
     expect(find.textContaining('No chatbot found'), findsOneWidget);
@@ -89,8 +105,15 @@ void main() {
   testWidgets('dark mode and markdown links render', (t) async {
     final s = FakeServer(reply: 'See [our menu](https://example.com/menu).');
     Uri? tapped;
-    final c = ZackionChatController(chatbotKey: 'good-key', client: ZackionClient(baseUrl: 'https://api.test', httpClient: s.client), persist: false);
-    await t.pumpWidget(MaterialApp(home: Scaffold(body: ZackionChatView(controller: c, onLinkTap: (u) => tapped = u))));
+    final c = ZackionChatController(
+        chatbotKey: 'good-key',
+        client:
+            ZackionClient(baseUrl: 'https://api.test', httpClient: s.client),
+        persist: false);
+    await t.pumpWidget(MaterialApp(
+        home: Scaffold(
+            body:
+                ZackionChatView(controller: c, onLinkTap: (u) => tapped = u))));
     await t.runAsync(() async {
       await c.init();
       await c.send('menu');
@@ -98,10 +121,13 @@ void main() {
     await t.pumpAndSettle();
     expect(find.textContaining('our menu', findRichText: true), findsOneWidget);
     // Fire the link span's tap handler.
-    final rich = t.widget<RichText>(find.textContaining('our menu', findRichText: true));
+    final rich =
+        t.widget<RichText>(find.textContaining('our menu', findRichText: true));
     TapGestureRecognizer? rec;
     rich.text.visitChildren((span) {
-      if (span is TextSpan && span.text == 'our menu') rec = span.recognizer as TapGestureRecognizer?;
+      if (span is TextSpan && span.text == 'our menu') {
+        rec = span.recognizer as TapGestureRecognizer?;
+      }
       return rec == null;
     });
     rec!.onTap!();

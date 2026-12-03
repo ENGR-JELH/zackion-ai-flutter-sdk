@@ -15,7 +15,11 @@ import 'zackion_icon.dart';
 /// [ZackionChatOverlay.buttonBuilder].
 class ZackionChatLauncher {
   /// Creates the launcher state.
-  const ZackionChatLauncher({required this.open, required this.unread, required this.online, this.config});
+  const ZackionChatLauncher(
+      {required this.open,
+      required this.unread,
+      required this.online,
+      this.config});
 
   /// Opens the chat. Call it from your button's `onPressed`.
   final VoidCallback open;
@@ -32,7 +36,8 @@ class ZackionChatLauncher {
 }
 
 /// Builds your own chat button. Call `chat.open` when it's pressed.
-typedef ZackionChatButtonBuilder = Widget Function(BuildContext context, ZackionChatLauncher chat);
+typedef ZackionChatButtonBuilder = Widget Function(
+    BuildContext context, ZackionChatLauncher chat);
 
 /// The round chat button, styled from the dashboard like the website's: icon,
 /// colors and gradient angle, glow, animation and the "online" dot. It also
@@ -92,7 +97,8 @@ class ZackionChatButton extends StatefulWidget {
 }
 
 class _ZackionChatButtonState extends State<ZackionChatButton> {
-  late ZackionChatController _c = ZackionChat.controller(widget.chatbotKey, widget.baseUrl);
+  late ZackionChatController _c =
+      ZackionChat.controller(widget.chatbotKey, widget.baseUrl);
 
   @override
   void initState() {
@@ -105,7 +111,8 @@ class _ZackionChatButtonState extends State<ZackionChatButton> {
     super.didUpdateWidget(old);
     if (old.chatbotKey != widget.chatbotKey || old.baseUrl != widget.baseUrl) {
       _c.removeListener(_changed);
-      _c = ZackionChat.controller(widget.chatbotKey, widget.baseUrl)..addListener(_changed);
+      _c = ZackionChat.controller(widget.chatbotKey, widget.baseUrl)
+        ..addListener(_changed);
     }
   }
 
@@ -123,7 +130,11 @@ class _ZackionChatButtonState extends State<ZackionChatButton> {
     if (widget.onPressed != null) {
       widget.onPressed!();
     } else {
-      ZackionChat.open(context, chatbotKey: widget.chatbotKey, baseUrl: widget.baseUrl, fullScreen: widget.fullScreen, onLinkTap: widget.onLinkTap);
+      ZackionChat.open(context,
+          chatbotKey: widget.chatbotKey,
+          baseUrl: widget.baseUrl,
+          fullScreen: widget.fullScreen,
+          onLinkTap: widget.onLinkTap);
     }
   }
 
@@ -131,21 +142,30 @@ class _ZackionChatButtonState extends State<ZackionChatButton> {
   Widget build(BuildContext context) {
     final cfg = _c.config;
     if (widget.builder != null) {
-      return widget.builder!(context, ZackionChatLauncher(open: _open, unread: _c.unread, online: _c.online, config: cfg));
+      return widget.builder!(
+          context,
+          ZackionChatLauncher(
+              open: _open, unread: _c.unread, online: _c.online, config: cfg));
     }
     final k = cfg == null ? null : ZackionChatColors.of(cfg);
     final primary = Theme.of(context).colorScheme.primary;
     final bg = k?.button ?? LinearGradient(colors: [primary, primary]);
     final unread = _c.unread;
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    final animation = reduceMotion || cfg == null ? 'none' : cfg.bubbleAnimation;
+    final animation =
+        reduceMotion || cfg == null ? 'none' : cfg.bubbleAnimation;
     final glowOn = cfg?.glowEnabled ?? false;
-    final baseShadow =
-        glowOn ? glowShadows(k!.glow, cfg!.glowSize) : const [BoxShadow(color: Color(0x33000000), blurRadius: 20, offset: Offset(0, 4))];
+    final baseShadow = glowOn
+        ? glowShadows(k!.glow, cfg!.glowSize)
+        : const [
+            BoxShadow(
+                color: Color(0x33000000), blurRadius: 20, offset: Offset(0, 4))
+          ];
 
     Widget icon = widget.icon != null
         ? Icon(widget.icon, color: Colors.white, size: widget.size * 0.43)
-        : ZackionIcon(cfg?.bubbleIcon ?? 'message-circle', size: widget.size * 0.43);
+        : ZackionIcon(cfg?.bubbleIcon ?? 'message-circle',
+            size: widget.size * 0.43);
 
     Widget button = _AnimatedButton(
       animation: animation,
@@ -174,7 +194,9 @@ class _ZackionChatButtonState extends State<ZackionChatButton> {
               width: 12,
               height: 12,
               decoration: BoxDecoration(
-                color: _c.online ? const Color(0xFF4ADE80) : const Color(0xFFF87171),
+                color: _c.online
+                    ? const Color(0xFF4ADE80)
+                    : const Color(0xFFF87171),
                 shape: BoxShape.circle,
                 border: Border.all(color: Colors.white, width: 2),
               ),
@@ -186,13 +208,21 @@ class _ZackionChatButtonState extends State<ZackionChatButton> {
             top: -2,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(color: const Color(0xFFEF4444), borderRadius: BorderRadius.circular(10)),
-              child: Text('$unread', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
+              decoration: BoxDecoration(
+                  color: const Color(0xFFEF4444),
+                  borderRadius: BorderRadius.circular(10)),
+              child: Text('$unread',
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700)),
             ),
           ),
       ]),
     );
-    return hasOverlay ? Tooltip(message: widget.tooltip, child: result) : result;
+    return hasOverlay
+        ? Tooltip(message: widget.tooltip, child: result)
+        : result;
   }
 }
 
@@ -222,7 +252,8 @@ class _AnimatedButton extends StatefulWidget {
   State<_AnimatedButton> createState() => _AnimatedButtonState();
 }
 
-class _AnimatedButtonState extends State<_AnimatedButton> with SingleTickerProviderStateMixin {
+class _AnimatedButtonState extends State<_AnimatedButton>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _a = AnimationController(vsync: this);
 
   static Duration _duration(String a) => switch (a) {
@@ -274,7 +305,9 @@ class _AnimatedButtonState extends State<_AnimatedButton> with SingleTickerProvi
         if (anim == 'glow-pulse') {
           shadows = [
             ...shadows,
-            BoxShadow(color: widget.glowColor.withValues(alpha: _wave), blurRadius: widget.glowSize * 2 + 10),
+            BoxShadow(
+                color: widget.glowColor.withValues(alpha: _wave),
+                blurRadius: widget.glowSize * 2 + 10),
           ];
         }
 
@@ -284,8 +317,10 @@ class _AnimatedButtonState extends State<_AnimatedButton> with SingleTickerProvi
             content = Container(
               width: widget.size * 0.79,
               height: widget.size * 0.79,
-              decoration: const BoxDecoration(color: Color(0x40000000), shape: BoxShape.circle),
-              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              decoration: const BoxDecoration(
+                  color: Color(0x40000000), shape: BoxShape.circle),
+              child:
+                  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 for (var i = 0; i < 3; i++) ...[
                   if (i > 0) const SizedBox(width: 5),
                   _CyberDot(phase: (t - i * 0.2 / 1.6) % 1.0),
@@ -293,34 +328,49 @@ class _AnimatedButtonState extends State<_AnimatedButton> with SingleTickerProvi
               ]),
             );
           case 'ripple':
-            content = Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
-              widget.icon,
-              Transform.scale(
-                scale: 0.8 + t,
-                child: Opacity(
-                  opacity: 0.6 * (1 - t),
-                  child: Container(
-                    width: widget.size * 0.43,
-                    height: widget.size * 0.43,
-                    decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white.withValues(alpha: 0.6), width: 2)),
+            content = Stack(
+                alignment: Alignment.center,
+                clipBehavior: Clip.none,
+                children: [
+                  widget.icon,
+                  Transform.scale(
+                    scale: 0.8 + t,
+                    child: Opacity(
+                      opacity: 0.6 * (1 - t),
+                      child: Container(
+                        width: widget.size * 0.43,
+                        height: widget.size * 0.43,
+                        decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.6),
+                                width: 2)),
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            ]);
+                ]);
           case 'ring-spin':
-            content = Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
-              widget.icon,
-              Transform.rotate(
-                angle: t * 2 * math.pi,
-                child: SizedBox.square(dimension: widget.size * 0.43 + 8, child: const CustomPaint(painter: _RingPainter())),
-              ),
-            ]);
+            content = Stack(
+                alignment: Alignment.center,
+                clipBehavior: Clip.none,
+                children: [
+                  widget.icon,
+                  Transform.rotate(
+                    angle: t * 2 * math.pi,
+                    child: SizedBox.square(
+                        dimension: widget.size * 0.43 + 8,
+                        child: const CustomPaint(painter: _RingPainter())),
+                  ),
+                ]);
         }
 
         Widget body = Container(
           width: widget.size,
           height: widget.size,
-          decoration: BoxDecoration(gradient: widget.gradient, shape: BoxShape.circle, boxShadow: shadows),
+          decoration: BoxDecoration(
+              gradient: widget.gradient,
+              shape: BoxShape.circle,
+              boxShadow: shadows),
           child: ClipOval(
             child: Stack(fit: StackFit.expand, children: [
               Center(child: content),
@@ -330,7 +380,11 @@ class _AnimatedButtonState extends State<_AnimatedButton> with SingleTickerProvi
                     translation: Offset(-2 + 4 * t, 0),
                     child: const DecoratedBox(
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(colors: [Color(0x00FFFFFF), Color(0x4DFFFFFF), Color(0x00FFFFFF)]),
+                        gradient: LinearGradient(colors: [
+                          Color(0x00FFFFFF),
+                          Color(0x4DFFFFFF),
+                          Color(0x00FFFFFF)
+                        ]),
                       ),
                     ),
                   ),
@@ -341,7 +395,10 @@ class _AnimatedButtonState extends State<_AnimatedButton> with SingleTickerProvi
 
         body = Material(
           type: MaterialType.transparency,
-          child: InkWell(customBorder: const CircleBorder(), onTap: widget.onTap, child: body),
+          child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: widget.onTap,
+              child: body),
         );
 
         switch (anim) {
@@ -350,10 +407,15 @@ class _AnimatedButtonState extends State<_AnimatedButton> with SingleTickerProvi
           case 'breathing':
             return Transform.scale(scale: 1 + 0.04 * _wave, child: body);
           case 'bounce':
-            return Transform.translate(offset: Offset(0, -8 * _wave), child: body);
+            return Transform.translate(
+                offset: Offset(0, -8 * _wave), child: body);
           case 'wiggle':
             // 0% 0°, 25% -5°, 75% 5°, 100% 0°
-            final deg = t < 0.25 ? -5 * (t / 0.25) : (t < 0.75 ? -5 + 10 * ((t - 0.25) / 0.5) : 5 * (1 - (t - 0.75) / 0.25));
+            final deg = t < 0.25
+                ? -5 * (t / 0.25)
+                : (t < 0.75
+                    ? -5 + 10 * ((t - 0.25) / 0.5)
+                    : 5 * (1 - (t - 0.75) / 0.25));
             return Transform.rotate(angle: deg * math.pi / 180, child: body);
         }
         return body;
@@ -369,12 +431,18 @@ class _CyberDot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // 0%, 60%, 100% { opacity .3; scale .6 }  30% { opacity 1; scale 1 }
-    final p = phase < 0.3 ? phase / 0.3 : (phase < 0.6 ? 1 - (phase - 0.3) / 0.3 : 0.0);
+    final p = phase < 0.3
+        ? phase / 0.3
+        : (phase < 0.6 ? 1 - (phase - 0.3) / 0.3 : 0.0);
     return Opacity(
       opacity: 0.3 + 0.7 * p,
       child: Transform.scale(
         scale: 0.6 + 0.4 * p,
-        child: Container(width: 6, height: 6, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle)),
+        child: Container(
+            width: 6,
+            height: 6,
+            decoration: const BoxDecoration(
+                color: Colors.white, shape: BoxShape.circle)),
       ),
     );
   }
@@ -390,7 +458,8 @@ class _RingPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2;
     // A circle with the top quarter missing (CSS border-top-color: transparent).
-    canvas.drawArc(Offset.zero & size, -math.pi / 4, 1.5 * math.pi, false, paint);
+    canvas.drawArc(
+        Offset.zero & size, -math.pi / 4, 1.5 * math.pi, false, paint);
   }
 
   @override
@@ -460,7 +529,8 @@ class ZackionChatOverlay extends StatefulWidget {
 }
 
 class _ZackionChatOverlayState extends State<ZackionChatOverlay> {
-  late ZackionChatController _c = ZackionChat.controller(widget.chatbotKey, widget.baseUrl);
+  late ZackionChatController _c =
+      ZackionChat.controller(widget.chatbotKey, widget.baseUrl);
   bool _open = false;
 
   @override
@@ -476,7 +546,8 @@ class _ZackionChatOverlayState extends State<ZackionChatOverlay> {
     super.didUpdateWidget(old);
     if (old.chatbotKey != widget.chatbotKey || old.baseUrl != widget.baseUrl) {
       _c.removeListener(_changed);
-      _c = ZackionChat.controller(widget.chatbotKey, widget.baseUrl)..addListener(_changed);
+      _c = ZackionChat.controller(widget.chatbotKey, widget.baseUrl)
+        ..addListener(_changed);
     }
   }
 
@@ -491,8 +562,10 @@ class _ZackionChatOverlayState extends State<ZackionChatOverlay> {
   void _changed() {
     if (!mounted) return;
     // Route changes can arrive mid-build; rebuild after the frame then.
-    if (WidgetsBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? setState(() {}) : null);
+    if (WidgetsBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => mounted ? setState(() {}) : null);
     } else {
       setState(() {});
     }
@@ -501,18 +574,26 @@ class _ZackionChatOverlayState extends State<ZackionChatOverlay> {
   bool get _hiddenHere {
     final route = ZackionAI.navigatorObserver.current.value;
     if (route == null) return false;
-    return widget.hideOnRoutes.contains(route.settings.name) || zackionHiddenRoutes.value.contains(route);
+    return widget.hideOnRoutes.contains(route.settings.name) ||
+        zackionHiddenRoutes.value.contains(route);
   }
 
   Future<void> _openChat() async {
-    final ctx = (widget.navigatorKey ?? ZackionAI.navigatorKey)?.currentContext ?? context;
+    final ctx =
+        (widget.navigatorKey ?? ZackionAI.navigatorKey)?.currentContext ??
+            context;
     if (Navigator.maybeOf(ctx) == null) {
-      throw StateError('ZackionChatOverlay is above your navigator. Pass the app\'s navigatorKey to ZackionAI.init(navigatorKey: ...) '
+      throw StateError(
+          'ZackionChatOverlay is above your navigator. Pass the app\'s navigatorKey to ZackionAI.init(navigatorKey: ...) '
           'and MaterialApp(navigatorKey: ...).');
     }
     setState(() => _open = true);
     try {
-      await ZackionChat.open(ctx, chatbotKey: widget.chatbotKey, baseUrl: widget.baseUrl, fullScreen: widget.fullScreen, onLinkTap: widget.onLinkTap);
+      await ZackionChat.open(ctx,
+          chatbotKey: widget.chatbotKey,
+          baseUrl: widget.baseUrl,
+          fullScreen: widget.fullScreen,
+          onLinkTap: widget.onLinkTap);
     } finally {
       if (mounted) setState(() => _open = false);
     }

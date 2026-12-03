@@ -4,7 +4,9 @@ import 'package:zackion_ai/zackion_ai.dart';
 
 import 'fake_server.dart';
 
-ZackionChatController make(FakeServer s, {String key = 'good-key', bool persist = true}) => ZackionChatController(
+ZackionChatController make(FakeServer s,
+        {String key = 'good-key', bool persist = true}) =>
+    ZackionChatController(
       chatbotKey: key,
       client: ZackionClient(baseUrl: 'https://api.test', httpClient: s.client),
       persist: persist,
@@ -40,9 +42,15 @@ void main() {
     });
     await c.send('  When do you open?  ');
 
-    expect(c.messages.map((m) => m.content), ['When do you open?', 'We open at 9am every day.']);
+    expect(c.messages.map((m) => m.content),
+        ['When do you open?', 'We open at 9am every day.']);
     expect(c.conversationId, 'conv_abcdef');
-    expect(seen.where((t) => t.isNotEmpty && t != 'We open at 9am every day.' && t != 'When do you open?'), isNotEmpty,
+    expect(
+        seen.where((t) =>
+            t.isNotEmpty &&
+            t != 'We open at 9am every day.' &&
+            t != 'When do you open?'),
+        isNotEmpty,
         reason: 'reply should arrive in pieces');
     final body = s.chatBodies.single as Map;
     expect(body['message'], 'When do you open?');
@@ -80,7 +88,8 @@ void main() {
   });
 
   test('[[BOOKING]] marks the message that shows the booking form', () async {
-    final c = make(FakeServer(booking: true, reply: 'Sure, pick a time below.\n[[BOOKING]]'));
+    final c = make(FakeServer(
+        booking: true, reply: 'Sure, pick a time below.\n[[BOOKING]]'));
     await c.init();
     await c.send('Can I book?');
     expect(c.bookingMessageIndex, 1);
@@ -95,7 +104,8 @@ void main() {
   });
 
   test('[[HANDOFF]] brings in a person; team replies are polled in', () async {
-    final s = FakeServer(handoff: true, reply: 'Let me get someone. [[HANDOFF]]');
+    final s =
+        FakeServer(handoff: true, reply: 'Let me get someone. [[HANDOFF]]');
     final c = make(s);
     await c.init();
     await c.send('I want a human');
@@ -104,7 +114,11 @@ void main() {
     expect(c.messages.last.content, contains('team member'));
 
     s.handoffStatus = 'active';
-    s.teamMessages.add({'id': 'm1', 'content': 'Hi, this is the team!', 'at': DateTime.now().toUtc().toIso8601String()});
+    s.teamMessages.add({
+      'id': 'm1',
+      'content': 'Hi, this is the team!',
+      'at': DateTime.now().toUtc().toIso8601String()
+    });
     await Future<void>.delayed(const Duration(milliseconds: 80));
     expect(c.handoff, ZackionHandoffStatus.active);
     final team = c.messages.where((m) => m.human).toList();
@@ -132,7 +146,8 @@ void main() {
 
     final on = make(FakeServer(handoff: true), persist: false);
     await on.init();
-    expect(on.canRequestHandoff, isFalse, reason: 'not before the first message');
+    expect(on.canRequestHandoff, isFalse,
+        reason: 'not before the first message');
     await on.send('hi');
     expect(on.canRequestHandoff, isTrue);
   });
@@ -160,16 +175,22 @@ void main() {
 
   test('booking API: options, slots, create', () async {
     final s = FakeServer(booking: true);
-    final client = ZackionClient(baseUrl: 'https://api.test', httpClient: s.client);
+    final client =
+        ZackionClient(baseUrl: 'https://api.test', httpClient: s.client);
     final cfg = await client.fetchConfig('good-key');
     final o = await client.bookingOptions(cfg);
     expect(o.services.single.name, 'Haircut');
-    final slots = await client.bookingSlots(cfg, serviceId: 'svc_1', date: o.dates.first);
+    final slots =
+        await client.bookingSlots(cfg, serviceId: 'svc_1', date: o.dates.first);
     expect(slots.first.label, '10:00 AM');
     final b = await client.createBooking(cfg,
-        serviceId: 'svc_1', slot: slots.first, visitor: const ZackionVisitorDetails(name: 'Test Visitor', email: 'visitor@example.com', phone: ''));
+        serviceId: 'svc_1',
+        slot: slots.first,
+        visitor: const ZackionVisitorDetails(
+            name: 'Test Visitor', email: 'visitor@example.com', phone: ''));
     expect(b.when, contains('Dec 8'));
-    expect(s.bookings.single.containsKey('phone'), isFalse, reason: 'empty phone is not sent');
+    expect(s.bookings.single.containsKey('phone'), isFalse,
+        reason: 'empty phone is not sent');
     expect(s.bookings.single['start'], '2026-12-08T02:00:00.000Z');
   });
 }

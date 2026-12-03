@@ -4,6 +4,9 @@ import 'package:flutter/widgets.dart';
 /// Add it with `navigatorObservers: [ZackionAI.navigatorObserver]` (or
 /// `GoRouter(observers: [...])`).
 class ZackionRouteObserver extends NavigatorObserver {
+  /// Creates the observer. Use the shared `ZackionAI.navigatorObserver`.
+  ZackionRouteObserver();
+
   /// The route on top of the app's navigator (null until the first push).
   final ValueNotifier<Route<dynamic>?> current = ValueNotifier(null);
 
@@ -14,7 +17,8 @@ class ZackionRouteObserver extends NavigatorObserver {
   }
 
   @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) => _set(route);
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _set(route);
 
   @override
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
@@ -27,11 +31,13 @@ class ZackionRouteObserver extends NavigatorObserver {
   }
 
   @override
-  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) => _set(newRoute);
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) =>
+      _set(newRoute);
 }
 
 /// Screens wrapped in [ZackionChatHidden], by their route.
-final zackionHiddenRoutes = ValueNotifier<Set<Route<dynamic>>>(<Route<dynamic>>{});
+final zackionHiddenRoutes =
+    ValueNotifier<Set<Route<dynamic>>>(<Route<dynamic>>{});
 
 /// Hides the global chat button (`ZackionAI.builder` / `ZackionChatOverlay`)
 /// while this screen is the one on top, for example a login, checkout or
@@ -64,7 +70,9 @@ class _ZackionChatHiddenState extends State<ZackionChatHidden> {
     if (r != null) {
       // After the frame: the overlay may be rebuilding right now.
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _route == r) zackionHiddenRoutes.value = {...zackionHiddenRoutes.value, r};
+        if (mounted && _route == r) {
+          zackionHiddenRoutes.value = {...zackionHiddenRoutes.value, r};
+        }
       });
     }
   }

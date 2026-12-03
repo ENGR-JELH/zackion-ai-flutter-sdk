@@ -108,21 +108,47 @@ class Server {
   late final http.Client client = MockClient((req) async {
     final p = req.url.path;
     if (p.startsWith('/api/embed-config/')) {
-      return http.Response(jsonEncode({'id': 'bot_1', 'name': 'Shop', 'headerTitle': 'Shop', 'voiceCallEnabled': true, 'voiceTitle': 'Ava'}), 200);
+      return http.Response(
+          jsonEncode({
+            'id': 'bot_1',
+            'name': 'Shop',
+            'headerTitle': 'Shop',
+            'voiceCallEnabled': true,
+            'voiceTitle': 'Ava'
+          }),
+          200);
     }
-    if (req.method == 'POST') posts[p.split('/').last] = jsonDecode(req.body) as Map<String, dynamic>;
+    if (req.method == 'POST') {
+      posts[p.split('/').last] = jsonDecode(req.body) as Map<String, dynamic>;
+    }
     if (p.endsWith('/token')) {
       return tokenStatus == 200
-          ? http.Response(jsonEncode({'provider': provider, 'token': 'tok_123', 'model': 'gemini-live-x', 'callId': callId, 'maxSeconds': 600}), 200)
-          : http.Response(jsonEncode({'error': "Voice calls aren't available for this chatbot."}), tokenStatus);
+          ? http.Response(
+              jsonEncode({
+                'provider': provider,
+                'token': 'tok_123',
+                'model': 'gemini-live-x',
+                'callId': callId,
+                'maxSeconds': 600
+              }),
+              200)
+          : http.Response(
+              jsonEncode(
+                  {'error': "Voice calls aren't available for this chatbot."}),
+              tokenStatus);
     }
-    if (p.endsWith('/tool')) return http.Response(jsonEncode({'result': 'We open at 9am.'}), 200);
+    if (p.endsWith('/tool')) {
+      return http.Response(jsonEncode({'result': 'We open at 9am.'}), 200);
+    }
     return http.Response(jsonEncode({'ok': true}), 200);
   });
 }
 
 Future<ZackionChatController> chatFor(Server s) async {
-  final c = ZackionChatController(chatbotKey: 'k', client: ZackionClient(baseUrl: 'https://api.test', httpClient: s.client), persist: false);
+  final c = ZackionChatController(
+      chatbotKey: 'k',
+      client: ZackionClient(baseUrl: 'https://api.test', httpClient: s.client),
+      persist: false);
   await c.init();
   return c;
 }
@@ -135,20 +161,28 @@ void main() {
   group('Gemini Live protocol', () {
     test('setup, audio, transcripts, tool call, sends', () async {
       late FakeSocket sock;
-      final audio = <Uint8List>[], user = <String>[], ai = <String>[], tools = <String>[];
+      final audio = <Uint8List>[],
+          user = <String>[],
+          ai = <String>[],
+          tools = <String>[];
       final live = await connectLive(
-        const VoiceSession(provider: 'gemini', token: 'tok', model: 'gemini-live-x'),
+        const VoiceSession(
+            provider: 'gemini', token: 'tok', model: 'gemini-live-x'),
         LiveHandlers(
           onAudio: audio.add,
           onInterrupted: () {},
           onUserText: user.add,
           onAiText: ai.add,
           onTurnComplete: () {},
-          onToolCall: (id, name, args) => tools.add('$id:$name:${args['query']}'),
+          onToolCall: (id, name, args) =>
+              tools.add('$id:$name:${args['query']}'),
           onClose: (_) {},
         ),
-        connector: (uri, protocols) => sock = FakeSocket(uri, protocols, onSend: (s, m) {
-          if (m.containsKey('setup')) scheduleMicrotask(() => s.serverSend({'setupComplete': {}}));
+        connector: (uri, protocols) =>
+            sock = FakeSocket(uri, protocols, onSend: (s, m) {
+          if (m.containsKey('setup')) {
+            scheduleMicrotask(() => s.serverSend({'setupComplete': {}}));
+          }
         }),
       );
       expect(sock.uri.path, contains('BidiGenerateContentConstrained'));
@@ -191,9 +225,14 @@ void main() {
       live.sendAudio(Uint8List.fromList([5, 0]));
       live.sendToolResult('c1', 'search_knowledge', 'We open at 9am.');
       live.sendText('(greet)');
-      expect(sock.sent[1]['realtimeInput']['audio']['mimeType'], 'audio/pcm;rate=16000');
-      expect(sock.sent[2]['toolResponse']['functionResponses'][0]['response']['result'], 'We open at 9am.');
-      expect(sock.sent[3]['clientContent']['turns'][0]['parts'][0]['text'], '(greet)');
+      expect(sock.sent[1]['realtimeInput']['audio']['mimeType'],
+          'audio/pcm;rate=16000');
+      expect(
+          sock.sent[2]['toolResponse']['functionResponses'][0]['response']
+              ['result'],
+          'We open at 9am.');
+      expect(sock.sent[3]['clientContent']['turns'][0]['parts'][0]['text'],
+          '(greet)');
     });
   });
 
@@ -202,7 +241,8 @@ void main() {
       late FakeSocket sock;
       final audio = <Uint8List>[], tools = <String>[];
       final live = await connectLive(
-        const VoiceSession(provider: 'openai', token: 'sec', model: 'gpt-realtime'),
+        const VoiceSession(
+            provider: 'openai', token: 'sec', model: 'gpt-realtime'),
         LiveHandlers(
           onAudio: audio.add,
           onInterrupted: () {},
@@ -221,9 +261,17 @@ void main() {
       });
       sock.serverSend({
         'type': 'response.output_item.added',
-        'item': {'type': 'function_call', 'call_id': 'x1', 'name': 'search_knowledge'},
+        'item': {
+          'type': 'function_call',
+          'call_id': 'x1',
+          'name': 'search_knowledge'
+        },
       });
-      sock.serverSend({'type': 'response.function_call_arguments.done', 'call_id': 'x1', 'arguments': '{"query":"hours"}'});
+      sock.serverSend({
+        'type': 'response.function_call_arguments.done',
+        'call_id': 'x1',
+        'arguments': '{"query":"hours"}'
+      });
       await flush();
       expect(audio.single, [9, 0]);
       expect(tools, ['x1:search_knowledge']);
@@ -235,21 +283,29 @@ void main() {
   });
 
   group('call flow', () {
-    test('token → greeting → transcript → tool → hang up reports usage and summary', () async {
+    test(
+        'token → greeting → transcript → tool → hang up reports usage and summary',
+        () async {
       final server = Server();
       final chat = await chatFor(server);
       final mic = FakeMic(), player = FakePlayer();
       late FakeSocket sock;
-      final call = ZackionVoiceCall(chat, httpClient: server.client, mic: mic, player: player, connector: (uri, protocols) {
+      final call = ZackionVoiceCall(chat,
+          httpClient: server.client,
+          mic: mic,
+          player: player, connector: (uri, protocols) {
         return sock = FakeSocket(uri, protocols, onSend: (s, m) {
-          if (m.containsKey('setup')) scheduleMicrotask(() => s.serverSend({'setupComplete': {}}));
+          if (m.containsKey('setup')) {
+            scheduleMicrotask(() => s.serverSend({'setupComplete': {}}));
+          }
         });
       });
       await call.start();
       expect(server.posts['token'], {'client': 'mobile-sdk'});
       expect(call.phase, VoiceCallPhase.live);
       expect(mic.started, isTrue);
-      expect(sock.sent.last['clientContent']['turns'][0]['parts'][0]['text'], contains('Greet them'));
+      expect(sock.sent.last['clientContent']['turns'][0]['parts'][0]['text'],
+          contains('Greet them'));
 
       sock.serverSend({
         'serverContent': {
@@ -274,13 +330,17 @@ void main() {
         },
       });
       await flush();
-      expect(call.lines.map((l) => '${l.role}:${l.text}'), ['user:When do you open?', 'ai:Let me check.']);
+      expect(call.lines.map((l) => '${l.role}:${l.text}'),
+          ['user:When do you open?', 'ai:Let me check.']);
       expect(server.posts['tool'], {
         'callId': callId,
         'name': 'search_knowledge',
         'args': {'query': 'hours'},
       });
-      expect(sock.sent.last['toolResponse']['functionResponses'][0]['response']['result'], 'We open at 9am.');
+      expect(
+          sock.sent.last['toolResponse']['functionResponses'][0]['response']
+              ['result'],
+          'We open at 9am.');
 
       // Mic chunks reach the provider; mute stops them and tells Gemini.
       mic.onChunk!(Uint8List.fromList([1, 0]));
@@ -301,29 +361,44 @@ void main() {
 
     test('server refusal and blocked mic show clear messages', () async {
       final refused = ZackionVoiceCall(await chatFor(Server(tokenStatus: 403)),
-          httpClient: Server(tokenStatus: 403).client, mic: FakeMic(), player: FakePlayer(), connector: (u, p) => FakeSocket(u, p));
+          httpClient: Server(tokenStatus: 403).client,
+          mic: FakeMic(),
+          player: FakePlayer(),
+          connector: (u, p) => FakeSocket(u, p));
       await refused.start();
       expect(refused.phase, VoiceCallPhase.error);
       expect(refused.note, contains("aren't available"));
 
-      final noMic = ZackionVoiceCall(await chatFor(Server()), httpClient: Server().client, mic: FakeMic()..allow = false, player: FakePlayer());
+      final noMic = ZackionVoiceCall(await chatFor(Server()),
+          httpClient: Server().client,
+          mic: FakeMic()..allow = false,
+          player: FakePlayer());
       await noMic.start();
       expect(noMic.phase, VoiceCallPhase.error);
       expect(noMic.note, contains('Microphone access was blocked'));
     });
   });
 
-  testWidgets('call button appears in the chat header only with voice added and on', (t) async {
+  testWidgets(
+      'call button appears in the chat header only with voice added and on',
+      (t) async {
     final server = Server();
-    final chat =
-        ZackionChatController(chatbotKey: 'k', client: ZackionClient(baseUrl: 'https://api.test', httpClient: server.client), persist: false);
-    await t.pumpWidget(MaterialApp(home: Scaffold(body: ZackionChatView(controller: chat))));
+    final chat = ZackionChatController(
+        chatbotKey: 'k',
+        client: ZackionClient(
+            baseUrl: 'https://api.test', httpClient: server.client),
+        persist: false);
+    await t.pumpWidget(
+        MaterialApp(home: Scaffold(body: ZackionChatView(controller: chat))));
     await t.runAsync(chat.init);
     await t.pumpAndSettle();
-    expect(find.byKey(const ValueKey('zackion_call_button')), findsNothing, reason: 'voice package not added');
+    expect(find.byKey(const ValueKey('zackion_call_button')), findsNothing,
+        reason: 'voice package not added');
 
     ZackionAI.voice = ZackionVoice();
-    await t.pumpWidget(MaterialApp(home: Scaffold(body: ZackionChatView(key: UniqueKey(), controller: chat))));
+    await t.pumpWidget(MaterialApp(
+        home: Scaffold(
+            body: ZackionChatView(key: UniqueKey(), controller: chat))));
     await t.pumpAndSettle();
     expect(find.byKey(const ValueKey('zackion_call_button')), findsOneWidget);
     ZackionAI.voice = null;

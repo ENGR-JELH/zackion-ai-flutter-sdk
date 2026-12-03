@@ -1,3 +1,8 @@
+## 0.1.1
+
+- Shorter pub.dev description; repository and issue tracker links.
+- Standard Dart formatting.
+
 ## 0.1.0
 
 - First release.

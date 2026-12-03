@@ -5,8 +5,9 @@ import 'package:zackion_ai/zackion_ai.dart';
 
 import 'fake_server.dart';
 
-ZackionChatController make(FakeServer s) =>
-    ZackionChatController(chatbotKey: 'good-key', client: ZackionClient(baseUrl: 'https://api.test', httpClient: s.client));
+ZackionChatController make(FakeServer s) => ZackionChatController(
+    chatbotKey: 'good-key',
+    client: ZackionClient(baseUrl: 'https://api.test', httpClient: s.client));
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -24,11 +25,13 @@ void main() {
     expect(c.status, ZackionChatStatus.ready, reason: 'cached settings');
     expect(c.online, isFalse);
     expect(c.config!.headerTitle, 'Shop Assistant');
-    expect(c.messages.map((m) => m.content), ['When do you open?', 'We open at 9am.']);
+    expect(c.messages.map((m) => m.content),
+        ['When do you open?', 'We open at 9am.']);
 
     // Sending offline: the message stays, with a retry hint.
     await c.send('Are you open on Sunday?');
-    expect(c.messages[c.messages.length - 2].content, 'Are you open on Sunday?');
+    expect(
+        c.messages[c.messages.length - 2].content, 'Are you open on Sunday?');
     expect(c.messages.last.error, isTrue);
     expect(c.messages.last.content, contains('offline'));
 
@@ -36,11 +39,13 @@ void main() {
     s.offline = false;
     await c.retryLast();
     expect(c.online, isTrue);
-    expect(c.messages.map((m) => m.content).toList().sublist(2), ['Are you open on Sunday?', 'We open at 9am.']);
+    expect(c.messages.map((m) => m.content).toList().sublist(2),
+        ['Are you open on Sunday?', 'We open at 9am.']);
     expect(c.messages.any((m) => m.error), isFalse);
   });
 
-  test('first start offline (nothing cached) shows a connection error', () async {
+  test('first start offline (nothing cached) shows a connection error',
+      () async {
     final s = FakeServer()..offline = true;
     final c = make(s);
     await c.init();
@@ -51,7 +56,10 @@ void main() {
   test('a real server answer (bad key) is not hidden by the cache', () async {
     final s = FakeServer();
     await make(s).init(); // caches good-key only
-    final c = ZackionChatController(chatbotKey: 'nope', client: ZackionClient(baseUrl: 'https://api.test', httpClient: s.client));
+    final c = ZackionChatController(
+        chatbotKey: 'nope',
+        client:
+            ZackionClient(baseUrl: 'https://api.test', httpClient: s.client));
     await c.init();
     expect(c.status, ZackionChatStatus.error);
   });
@@ -64,14 +72,17 @@ void main() {
     });
     s.offline = true;
     final c = make(s);
-    await t.pumpWidget(MaterialApp(home: Scaffold(body: ZackionChatView(controller: c))));
+    await t.pumpWidget(
+        MaterialApp(home: Scaffold(body: ZackionChatView(controller: c))));
     await t.runAsync(() async {
       await c.init();
       await c.send('hello');
     });
     await t.pumpAndSettle();
-    expect(find.byKey(const ValueKey('zackion_offline_banner')), findsOneWidget);
-    expect(find.textContaining('Tap to try again', findRichText: true), findsOneWidget);
+    expect(
+        find.byKey(const ValueKey('zackion_offline_banner')), findsOneWidget);
+    expect(find.textContaining('Tap to try again', findRichText: true),
+        findsOneWidget);
 
     s.offline = false;
     await t.tap(find.textContaining('Tap to try again', findRichText: true));
@@ -82,6 +93,7 @@ void main() {
     });
     await t.pumpAndSettle();
     expect(find.byKey(const ValueKey('zackion_offline_banner')), findsNothing);
-    expect(find.textContaining('Hello! How can I help?', findRichText: true), findsOneWidget);
+    expect(find.textContaining('Hello! How can I help?', findRichText: true),
+        findsOneWidget);
   });
 }

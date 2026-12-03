@@ -16,13 +16,23 @@
 /// `ZackionChat.view()`, or build your own UI on `ZackionChatController`.
 library;
 
-export 'src/client.dart' show ZackionClient, ZackionException, zackionClientId, zackionDefaultBaseUrl;
+export 'src/client.dart'
+    show
+        ZackionClient,
+        ZackionException,
+        zackionClientId,
+        zackionDefaultBaseUrl;
 export 'src/config.dart' show ZackionChatConfig;
 export 'src/controller.dart' show ZackionChatController, ZackionChatStatus;
 export 'src/models.dart';
 export 'src/voice_hook.dart' show ZackionVoiceCalls;
 export 'src/ui/booking_card.dart' show ZackionBookingCard;
-export 'src/ui/chat_button.dart' show ZackionChatButton, ZackionChatButtonBuilder, ZackionChatLauncher, ZackionChatOverlay;
+export 'src/ui/chat_button.dart'
+    show
+        ZackionChatButton,
+        ZackionChatButtonBuilder,
+        ZackionChatLauncher,
+        ZackionChatOverlay;
 export 'src/ui/placement.dart' show ZackionChatHidden, ZackionRouteObserver;
 export 'src/ui/chat_view.dart' show ZackionChatView;
 export 'src/ui/message_text.dart' show ZackionLinkTap, ZackionMessageText;

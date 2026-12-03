@@ -7,35 +7,46 @@ const bookingToken = '[[BOOKING]]';
 const handoffToken = '[[HANDOFF]]';
 
 /// Removes the control tokens from a reply before it is shown.
-String stripTokens(String text) => text.split(bookingToken).join().split(handoffToken).join().trim();
+String stripTokens(String text) =>
+    text.split(bookingToken).join().split(handoffToken).join().trim();
 
 /// Splits a welcome message like `Hi! {"suggestions": ["A", "B"]}` into text
 /// and suggestion chips (same rule as the website widget).
 ({String text, List<String> suggestions}) parseWelcome(String welcome) {
-  final m = RegExp(r'\{"suggestions":\s*\[.*\]\}', dotAll: true).firstMatch(welcome);
+  final m =
+      RegExp(r'\{"suggestions":\s*\[.*\]\}', dotAll: true).firstMatch(welcome);
   if (m == null) return (text: welcome, suggestions: const []);
   try {
     final parsed = jsonDecode(m.group(0)!) as Map<String, dynamic>;
     final list = (parsed['suggestions'] as List).whereType<String>().toList();
-    return (text: welcome.replaceFirst(m.group(0)!, '').trim(), suggestions: list);
+    return (
+      text: welcome.replaceFirst(m.group(0)!, '').trim(),
+      suggestions: list
+    );
   } catch (_) {
     return (text: welcome, suggestions: const []);
   }
 }
 
-final _heading = RegExp(r'questions|suggestions|ask|helpful|might', caseSensitive: false);
+final _heading =
+    RegExp(r'questions|suggestions|ask|helpful|might', caseSensitive: false);
 
 /// Follow-up questions the AI listed at the end of a reply (max 3, ≤ 50 chars).
 /// Mirrors `parseSuggestions` in the website widget.
 List<String> parseSuggestions(String text) {
-  final lines = text.split('\n').map((l) => l.trim()).where((l) => l.isNotEmpty).toList();
+  final lines =
+      text.split('\n').map((l) => l.trim()).where((l) => l.isNotEmpty).toList();
   final results = <String>[];
 
   for (var i = 0; i < lines.length && results.isEmpty; i++) {
     final line = lines[i];
-    if (_heading.hasMatch(line) && !line.startsWith('-') && !line.startsWith('*') && !RegExp(r'^\d+\.').hasMatch(line)) {
+    if (_heading.hasMatch(line) &&
+        !line.startsWith('-') &&
+        !line.startsWith('*') &&
+        !RegExp(r'^\d+\.').hasMatch(line)) {
       for (var j = i + 1; j < lines.length; j++) {
-        final next = lines[j].replaceFirst(RegExp(r'^[-*\d]+\.?\s*'), '').trim();
+        final next =
+            lines[j].replaceFirst(RegExp(r'^[-*\d]+\.?\s*'), '').trim();
         if (RegExp(r'^[-*\d]').hasMatch(lines[j]) && next.length > 5) {
           results.add(next);
         } else if (results.isNotEmpty) {
@@ -66,16 +77,20 @@ List<String> parseSuggestions(String text) {
 String stripSuggestions(String text) {
   final lines = text.split('\n');
   var end = lines.length;
-  bool isItem(String t) => RegExp(r'^[-*]\s+').hasMatch(t) || RegExp(r'^\d+[.)]\s+').hasMatch(t);
+  bool isItem(String t) =>
+      RegExp(r'^[-*]\s+').hasMatch(t) || RegExp(r'^\d+[.)]\s+').hasMatch(t);
   // 1. The trailing list itself.
-  while (end > 0 && (lines[end - 1].trim().isEmpty || isItem(lines[end - 1].trim()))) {
+  while (end > 0 &&
+      (lines[end - 1].trim().isEmpty || isItem(lines[end - 1].trim()))) {
     end--;
   }
   // 2. At most one heading that introduces it ("You might also ask:"). Stop
   //    there so an earlier list in the answer (a menu, steps…) stays.
   if (end > 0) {
     final t = lines[end - 1].trim();
-    if (RegExp(r'^(questions|suggestions|ask|helpful|might)', caseSensitive: false).hasMatch(t) ||
+    if (RegExp(r'^(questions|suggestions|ask|helpful|might)',
+                caseSensitive: false)
+            .hasMatch(t) ||
         (_heading.hasMatch(t) && (t.endsWith(':') || t.endsWith('?')))) {
       end--;
     }

@@ -8,7 +8,12 @@ import 'fake_server.dart';
 const base = 'https://api.test';
 
 void useFake(FakeServer s) => ZackionChat.debugSetController(
-    'good-key', base, ZackionChatController(chatbotKey: 'good-key', client: ZackionClient(baseUrl: base, httpClient: s.client), persist: false));
+    'good-key',
+    base,
+    ZackionChatController(
+        chatbotKey: 'good-key',
+        client: ZackionClient(baseUrl: base, httpClient: s.client),
+        persist: false));
 
 Future<void> settle(WidgetTester t) async {
   await t.runAsync(() => ZackionChat.controller('good-key', base).init());
@@ -24,7 +29,10 @@ void main() {
       home: Builder(
         builder: (context) => Scaffold(
           body: Center(
-            child: ElevatedButton(onPressed: () => ZackionChat.open(context, chatbotKey: 'good-key', baseUrl: base), child: const Text('Need help?')),
+            child: ElevatedButton(
+                onPressed: () => ZackionChat.open(context,
+                    chatbotKey: 'good-key', baseUrl: base),
+                child: const Text('Need help?')),
           ),
         ),
       ),
@@ -36,14 +44,16 @@ void main() {
     expect(find.text('Shop Assistant'), findsOneWidget);
   });
 
-  testWidgets('custom bubble via builder still gets open() and unread', (t) async {
+  testWidgets('custom bubble via builder still gets open() and unread',
+      (t) async {
     useFake(FakeServer());
     await t.pumpWidget(MaterialApp(
       home: Scaffold(
         floatingActionButton: ZackionChatButton(
           chatbotKey: 'good-key',
           baseUrl: base,
-          builder: (context, chat) => FloatingActionButton.extended(onPressed: chat.open, label: Text('Ask us (${chat.unread})')),
+          builder: (context, chat) => FloatingActionButton.extended(
+              onPressed: chat.open, label: Text('Ask us (${chat.unread})')),
         ),
       ),
     ));
@@ -54,7 +64,9 @@ void main() {
     expect(find.byType(ZackionChatView), findsOneWidget);
   });
 
-  testWidgets('global: MaterialApp.builder shows the button on every screen, hides where asked', (t) async {
+  testWidgets(
+      'global: MaterialApp.builder shows the button on every screen, hides where asked',
+      (t) async {
     useFake(FakeServer());
     final navKey = GlobalKey<NavigatorState>();
     ZackionAI.init(chatbotKey: 'good-key', baseUrl: base, navigatorKey: navKey);
@@ -65,7 +77,8 @@ void main() {
       routes: {
         '/': (_) => const Scaffold(body: Text('Home')),
         '/login': (_) => const Scaffold(body: Text('Login')),
-        '/video': (_) => const ZackionChatHidden(child: Scaffold(body: Text('Video'))),
+        '/video': (_) =>
+            const ZackionChatHidden(child: Scaffold(body: Text('Video'))),
       },
     ));
     await settle(t);
@@ -102,8 +115,16 @@ void main() {
     await t.pumpWidget(MaterialApp(
       navigatorKey: navKey,
       navigatorObservers: [observer],
-      builder: (context, child) => ZackionChatOverlay(chatbotKey: 'good-key', baseUrl: base, navigatorKey: navKey, hideOnRoutes: const {'/login'}, child: child!),
-      routes: {'/': (_) => const Scaffold(body: Text('Home')), '/login': (_) => const Scaffold(body: Text('Login'))},
+      builder: (context, child) => ZackionChatOverlay(
+          chatbotKey: 'good-key',
+          baseUrl: base,
+          navigatorKey: navKey,
+          hideOnRoutes: const {'/login'},
+          child: child!),
+      routes: {
+        '/': (_) => const Scaffold(body: Text('Home')),
+        '/login': (_) => const Scaffold(body: Text('Login'))
+      },
     ));
     await settle(t);
     navKey.currentState!.pushNamed('/login');
@@ -113,7 +134,10 @@ void main() {
 
   test('asks for the mobile style and marks chat requests as mobile', () async {
     final s = FakeServer();
-    final c = ZackionChatController(chatbotKey: 'good-key', client: ZackionClient(baseUrl: base, httpClient: s.client), persist: false);
+    final c = ZackionChatController(
+        chatbotKey: 'good-key',
+        client: ZackionClient(baseUrl: base, httpClient: s.client),
+        persist: false);
     await c.init();
     await c.send('hi');
     expect(s.requests.first.url.queryParameters['platform'], 'mobile');
@@ -123,7 +147,10 @@ void main() {
 
   test('plan without the Mobile SDK shows a clear message', () async {
     final s = FakeServer()..style = {'mobileEnabled': false};
-    final c = ZackionChatController(chatbotKey: 'good-key', client: ZackionClient(baseUrl: base, httpClient: s.client), persist: false);
+    final c = ZackionChatController(
+        chatbotKey: 'good-key',
+        client: ZackionClient(baseUrl: base, httpClient: s.client),
+        persist: false);
     await c.init();
     expect(c.status, ZackionChatStatus.error);
     expect(c.error, contains("isn't included in this chatbot's plan"));

@@ -1,0 +1,17 @@
+name: zackion_ai_voice_example
+description: Example app for the zackion_ai_voice package.
+publish_to: none
+
+environment:
+  sdk: ^3.6.0
+  flutter: ">=3.27.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  zackion_ai: ^0.1.1
+  zackion_ai_voice:
+    path: ../
+
+dev_dependencies:
+  flutter_lints: ^5.0.0

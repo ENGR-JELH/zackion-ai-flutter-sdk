@@ -11,14 +11,17 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 //   openai → OpenAI Realtime (24 kHz PCM both ways; the 16 kHz mic is upsampled)
 
 /// Opens a WebSocket (replaceable in tests).
-typedef WebSocketConnector = WebSocketChannel Function(Uri uri, Iterable<String>? protocols);
+typedef WebSocketConnector = WebSocketChannel Function(
+    Uri uri, Iterable<String>? protocols);
 
-WebSocketChannel _defaultConnector(Uri uri, Iterable<String>? protocols) => WebSocketChannel.connect(uri, protocols: protocols);
+WebSocketChannel _defaultConnector(Uri uri, Iterable<String>? protocols) =>
+    WebSocketChannel.connect(uri, protocols: protocols);
 
 /// What the token route returned.
 class VoiceSession {
   /// Creates a session.
-  const VoiceSession({required this.provider, required this.token, required this.model});
+  const VoiceSession(
+      {required this.provider, required this.token, required this.model});
 
   /// `gemini` or `openai`.
   final String provider;
@@ -60,7 +63,8 @@ class LiveHandlers {
   final void Function() onTurnComplete;
 
   /// The model wants a tool run (knowledge search).
-  final void Function(String id, String name, Map<String, dynamic> args) onToolCall;
+  final void Function(String id, String name, Map<String, dynamic> args)
+      onToolCall;
 
   /// The connection closed (`normal` = closed on purpose).
   final void Function(bool normal) onClose;
@@ -88,8 +92,11 @@ abstract class LiveCall {
 }
 
 /// Connects to the provider in [session].
-Future<LiveCall> connectLive(VoiceSession session, LiveHandlers h, {WebSocketConnector connector = _defaultConnector}) =>
-    session.provider == 'openai' ? _connectOpenAi(session, h, connector) : _connectGemini(session, h, connector);
+Future<LiveCall> connectLive(VoiceSession session, LiveHandlers h,
+        {WebSocketConnector connector = _defaultConnector}) =>
+    session.provider == 'openai'
+        ? _connectOpenAi(session, h, connector)
+        : _connectGemini(session, h, connector);
 
 Map<String, dynamic>? _decode(dynamic data) {
   try {
@@ -115,7 +122,8 @@ class _SocketCall implements LiveCall {
   @override
   void sendText(String text) => onText(text);
   @override
-  void sendToolResult(String id, String name, String result) => onTool(id, name, result);
+  void sendToolResult(String id, String name, String result) =>
+      onTool(id, name, result);
   @override
   void endAudio() => onEnd();
   @override
@@ -126,7 +134,8 @@ class _SocketCall implements LiveCall {
   }
 }
 
-Future<LiveCall> _connectGemini(VoiceSession s, LiveHandlers h, WebSocketConnector connect) async {
+Future<LiveCall> _connectGemini(
+    VoiceSession s, LiveHandlers h, WebSocketConnector connect) async {
   // Ephemeral tokens use the "Constrained" endpoint; the setup is locked into the token.
   final uri = Uri.parse('wss://generativelanguage.googleapis.com/ws/'
       'google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=${Uri.encodeComponent(s.token)}');
@@ -145,7 +154,9 @@ Future<LiveCall> _connectGemini(VoiceSession s, LiveHandlers h, WebSocketConnect
     (data) {
       final m = _decode(data);
       if (m == null) return;
-      if (m.containsKey('setupComplete') && !setupDone.isCompleted) setupDone.complete();
+      if (m.containsKey('setupComplete') && !setupDone.isCompleted) {
+        setupDone.complete();
+      }
       final sc = m['serverContent'];
       if (sc is Map) {
         final turn = sc['modelTurn'];
@@ -168,13 +179,16 @@ Future<LiveCall> _connectGemini(VoiceSession s, LiveHandlers h, WebSocketConnect
       if (tc is Map && tc['functionCalls'] is List) {
         for (final c in tc['functionCalls'] as List) {
           if (c is! Map) continue;
-          h.onToolCall('${c['id'] ?? ''}', '${c['name'] ?? ''}', (c['args'] as Map?)?.cast<String, dynamic>() ?? {});
+          h.onToolCall('${c['id'] ?? ''}', '${c['name'] ?? ''}',
+              (c['args'] as Map?)?.cast<String, dynamic>() ?? {});
         }
       }
       if (m.containsKey('goAway')) h.onGoAway?.call();
     },
     onDone: () {
-      if (!setupDone.isCompleted) setupDone.completeError(StateError("Couldn't connect the call."));
+      if (!setupDone.isCompleted) {
+        setupDone.completeError(StateError("Couldn't connect the call."));
+      }
       normalClose = call.closed || ws.closeCode == 1000;
       h.onClose(normalClose);
     },
@@ -185,7 +199,10 @@ Future<LiveCall> _connectGemini(VoiceSession s, LiveHandlers h, WebSocketConnect
     ws,
     (pcm) => send({
       'realtimeInput': {
-        'audio': {'data': base64Encode(pcm), 'mimeType': 'audio/pcm;rate=16000'},
+        'audio': {
+          'data': base64Encode(pcm),
+          'mimeType': 'audio/pcm;rate=16000'
+        },
       },
     }),
     (text) => send({
@@ -231,7 +248,8 @@ Future<LiveCall> _connectGemini(VoiceSession s, LiveHandlers h, WebSocketConnect
 
 /// 16 kHz → 24 kHz (×1.5) linear interpolation on 16-bit PCM, like the website.
 Uint8List upsample16kTo24k(Uint8List pcm) {
-  final input = pcm.buffer.asInt16List(pcm.offsetInBytes, pcm.lengthInBytes ~/ 2);
+  final input =
+      pcm.buffer.asInt16List(pcm.offsetInBytes, pcm.lengthInBytes ~/ 2);
   final out = Int16List((input.length * 3) ~/ 2);
   for (var i = 0; i < out.length; i++) {
     final pos = (i * 2) / 3;
@@ -243,10 +261,12 @@ Uint8List upsample16kTo24k(Uint8List pcm) {
   return out.buffer.asUint8List();
 }
 
-Future<LiveCall> _connectOpenAi(VoiceSession s, LiveHandlers h, WebSocketConnector connect) async {
+Future<LiveCall> _connectOpenAi(
+    VoiceSession s, LiveHandlers h, WebSocketConnector connect) async {
   // The short-lived client secret goes in the subprotocol (works on every platform).
   final ws = connect(
-    Uri.parse('wss://api.openai.com/v1/realtime?model=${Uri.encodeComponent(s.model)}'),
+    Uri.parse(
+        'wss://api.openai.com/v1/realtime?model=${Uri.encodeComponent(s.model)}'),
     ['realtime', 'openai-insecure-api-key.${s.token}'],
   );
   await ws.ready.timeout(const Duration(seconds: 15));
@@ -265,7 +285,9 @@ Future<LiveCall> _connectOpenAi(VoiceSession s, LiveHandlers h, WebSocketConnect
       switch (ev['type']) {
         case 'response.output_audio.delta':
         case 'response.audio.delta':
-          if (ev['delta'] is String) h.onAudio(base64Decode(ev['delta'] as String));
+          if (ev['delta'] is String) {
+            h.onAudio(base64Decode(ev['delta'] as String));
+          }
         case 'response.output_audio_transcript.delta':
         case 'response.audio_transcript.delta':
           if (ev['delta'] is String) h.onAiText(ev['delta'] as String);
@@ -276,14 +298,18 @@ Future<LiveCall> _connectOpenAi(VoiceSession s, LiveHandlers h, WebSocketConnect
           h.onInterrupted();
         case 'response.output_item.added':
           final item = ev['item'];
-          if (item is Map && item['type'] == 'function_call' && item['call_id'] != null && item['name'] != null) {
+          if (item is Map &&
+              item['type'] == 'function_call' &&
+              item['call_id'] != null &&
+              item['name'] != null) {
             toolNames['${item['call_id']}'] = '${item['name']}';
           }
         case 'response.function_call_arguments.done':
           final id = '${ev['call_id'] ?? ''}';
           Map<String, dynamic> args = {};
           try {
-            args = (jsonDecode('${ev['arguments'] ?? '{}'}') as Map).cast<String, dynamic>();
+            args = (jsonDecode('${ev['arguments'] ?? '{}'}') as Map)
+                .cast<String, dynamic>();
           } catch (_) {}
           h.onToolCall(id, '${ev['name'] ?? toolNames[id] ?? ''}', args);
         case 'response.done':
@@ -296,7 +322,10 @@ Future<LiveCall> _connectOpenAi(VoiceSession s, LiveHandlers h, WebSocketConnect
 
   call = _SocketCall(
     ws,
-    (pcm) => send({'type': 'input_audio_buffer.append', 'audio': base64Encode(upsample16kTo24k(pcm))}),
+    (pcm) => send({
+      'type': 'input_audio_buffer.append',
+      'audio': base64Encode(upsample16kTo24k(pcm))
+    }),
     (text) {
       send({
         'type': 'conversation.item.create',

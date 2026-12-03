@@ -44,7 +44,8 @@ class _ZackionVoiceCallScreenState extends State<ZackionVoiceCallScreen> {
     });
   }
 
-  String _clock(Duration d) => '${d.inMinutes.toString().padLeft(2, '0')}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
+  String _clock(Duration d) =>
+      '${d.inMinutes.toString().padLeft(2, '0')}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
 
   @override
   Widget build(BuildContext context) {
@@ -56,17 +57,23 @@ class _ZackionVoiceCallScreenState extends State<ZackionVoiceCallScreen> {
     final level = reduceMotion ? 0.0 : _call.aiLevel;
     final status = switch (_call.phase) {
       VoiceCallPhase.connecting => 'Calling…',
-      VoiceCallPhase.live => _call.muted ? 'Muted · ${_clock(_call.elapsed)}' : _clock(_call.elapsed),
+      VoiceCallPhase.live => _call.muted
+          ? 'Muted · ${_clock(_call.elapsed)}'
+          : _clock(_call.elapsed),
       VoiceCallPhase.ended => _call.note.isEmpty ? 'Call ended' : _call.note,
       VoiceCallPhase.error => _call.note,
     };
-    final done = _call.phase == VoiceCallPhase.ended || _call.phase == VoiceCallPhase.error;
+    final done = _call.phase == VoiceCallPhase.ended ||
+        _call.phase == VoiceCallPhase.error;
 
     return PopScope(
       onPopInvokedWithResult: (didPop, _) => _call.end(),
       child: Scaffold(
         body: DecoratedBox(
-          decoration: BoxDecoration(gradient: k?.header ?? const LinearGradient(colors: [Color(0xFF074EB9), Color(0xFF06B6D4)])),
+          decoration: BoxDecoration(
+              gradient: k?.header ??
+                  const LinearGradient(
+                      colors: [Color(0xFF074EB9), Color(0xFF06B6D4)])),
           child: SafeArea(
             child: Column(children: [
               Align(
@@ -88,23 +95,36 @@ class _ZackionVoiceCallScreenState extends State<ZackionVoiceCallScreen> {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: fg.withValues(alpha: 0.16),
-                    boxShadow: [BoxShadow(color: fg.withValues(alpha: 0.10 + level * 0.3), blurRadius: 24 + level * 30)],
+                    boxShadow: [
+                      BoxShadow(
+                          color: fg.withValues(alpha: 0.10 + level * 0.3),
+                          blurRadius: 24 + level * 30)
+                    ],
                   ),
-                  child: Center(child: ZackionIcon(cfg?.bubbleIcon ?? 'message-circle', size: 48, color: fg)),
+                  child: Center(
+                      child: ZackionIcon(cfg?.bubbleIcon ?? 'message-circle',
+                          size: 48, color: fg)),
                 ),
               ),
               const SizedBox(height: 16),
-              Text(title, style: TextStyle(color: fg, fontSize: 22, fontWeight: FontWeight.w700)),
+              Text(title,
+                  style: TextStyle(
+                      color: fg, fontSize: 22, fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),
               Semantics(
                 liveRegion: true,
-                child: Text(status, textAlign: TextAlign.center, style: TextStyle(color: fg.withValues(alpha: 0.85), fontSize: 14)),
+                child: Text(status,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        color: fg.withValues(alpha: 0.85), fontSize: 14)),
               ),
               const SizedBox(height: 16),
               Expanded(
                 child: Container(
                   margin: const EdgeInsets.symmetric(horizontal: 16),
-                  decoration: BoxDecoration(color: fg.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(16)),
+                  decoration: BoxDecoration(
+                      color: fg.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(16)),
                   child: ListView.builder(
                     controller: _scroll,
                     padding: const EdgeInsets.all(14),
@@ -114,7 +134,10 @@ class _ZackionVoiceCallScreenState extends State<ZackionVoiceCallScreen> {
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 8),
                         child: Text.rich(TextSpan(children: [
-                          TextSpan(text: l.role == 'user' ? 'You: ' : '$title: ', style: const TextStyle(fontWeight: FontWeight.w700)),
+                          TextSpan(
+                              text: l.role == 'user' ? 'You: ' : '$title: ',
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w700)),
                           TextSpan(text: l.text.trim()),
                         ])),
                       );
@@ -127,29 +150,37 @@ class _ZackionVoiceCallScreenState extends State<ZackionVoiceCallScreen> {
                 child: done
                     ? FilledButton(
                         key: const ValueKey('zackion_call_close'),
-                        style: FilledButton.styleFrom(backgroundColor: fg, foregroundColor: k?.accent ?? Colors.black),
+                        style: FilledButton.styleFrom(
+                            backgroundColor: fg,
+                            foregroundColor: k?.accent ?? Colors.black),
                         onPressed: () => Navigator.of(context).maybePop(),
                         child: const Text('Back to chat'),
                       )
-                    : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        _RoundButton(
-                          key: const ValueKey('zackion_call_mute'),
-                          label: _call.muted ? 'Unmute' : 'Mute',
-                          icon: _call.muted ? Icons.mic_off_rounded : Icons.mic_rounded,
-                          color: fg.withValues(alpha: 0.2),
-                          iconColor: fg,
-                          onTap: _call.phase == VoiceCallPhase.live ? _call.toggleMute : null,
-                        ),
-                        const SizedBox(width: 32),
-                        _RoundButton(
-                          key: const ValueKey('zackion_call_end'),
-                          label: 'End call',
-                          icon: Icons.call_end_rounded,
-                          color: const Color(0xFFEF4444),
-                          iconColor: Colors.white,
-                          onTap: () => _call.end(),
-                        ),
-                      ]),
+                    : Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                            _RoundButton(
+                              key: const ValueKey('zackion_call_mute'),
+                              label: _call.muted ? 'Unmute' : 'Mute',
+                              icon: _call.muted
+                                  ? Icons.mic_off_rounded
+                                  : Icons.mic_rounded,
+                              color: fg.withValues(alpha: 0.2),
+                              iconColor: fg,
+                              onTap: _call.phase == VoiceCallPhase.live
+                                  ? _call.toggleMute
+                                  : null,
+                            ),
+                            const SizedBox(width: 32),
+                            _RoundButton(
+                              key: const ValueKey('zackion_call_end'),
+                              label: 'End call',
+                              icon: Icons.call_end_rounded,
+                              color: const Color(0xFFEF4444),
+                              iconColor: Colors.white,
+                              onTap: () => _call.end(),
+                            ),
+                          ]),
               ),
             ]),
           ),
@@ -160,7 +191,13 @@ class _ZackionVoiceCallScreenState extends State<ZackionVoiceCallScreen> {
 }
 
 class _RoundButton extends StatelessWidget {
-  const _RoundButton({super.key, required this.label, required this.icon, required this.color, required this.iconColor, this.onTap});
+  const _RoundButton(
+      {super.key,
+      required this.label,
+      required this.icon,
+      required this.color,
+      required this.iconColor,
+      this.onTap});
   final String label;
   final IconData icon;
   final Color color;
@@ -178,7 +215,8 @@ class _RoundButton extends StatelessWidget {
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onTap,
-          child: SizedBox.square(dimension: 64, child: Icon(icon, color: iconColor, size: 28)),
+          child: SizedBox.square(
+              dimension: 64, child: Icon(icon, color: iconColor, size: 28)),
         ),
       ),
     );

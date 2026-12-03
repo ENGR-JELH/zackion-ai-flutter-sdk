@@ -43,7 +43,11 @@ class VoiceLine {
 /// a hard stop at the plan's call length, and usage + summary reports.
 class ZackionVoiceCall extends ChangeNotifier {
   /// Creates a call for [chat]'s chatbot. Audio and network are replaceable for tests.
-  ZackionVoiceCall(this.chat, {http.Client? httpClient, VoiceMic? mic, VoicePlayer? player, WebSocketConnector? connector})
+  ZackionVoiceCall(this.chat,
+      {http.Client? httpClient,
+      VoiceMic? mic,
+      VoicePlayer? player,
+      WebSocketConnector? connector})
       : _http = httpClient ?? http.Client(),
         _ownsHttp = httpClient == null,
         _mic = mic ?? RecordVoiceMic(),
@@ -102,20 +106,26 @@ class ZackionVoiceCall extends ChangeNotifier {
   Future<void> start() async {
     try {
       if (chat.config == null) await chat.init();
-      if (chat.config == null) throw StateError(chat.error ?? "Couldn't start the call.");
+      if (chat.config == null) {
+        throw StateError(chat.error ?? "Couldn't start the call.");
+      }
       if (!await _mic.requestPermission()) {
-        throw StateError('Microphone access was blocked. Allow the microphone in Settings and try again.');
+        throw StateError(
+            'Microphone access was blocked. Allow the microphone in Settings and try again.');
       }
 
       final res = await _http
-          .post(Uri.parse('$_endpoint/token'), headers: _json, body: jsonEncode({'client': zackionClientId}))
+          .post(Uri.parse('$_endpoint/token'),
+              headers: _json, body: jsonEncode({'client': zackionClientId}))
           .timeout(const Duration(seconds: 20));
       Map<String, dynamic> data = {};
       try {
         data = jsonDecode(res.body) as Map<String, dynamic>;
       } catch (_) {}
       if (res.statusCode >= 400 || data['token'] is! String) {
-        throw StateError(data['error'] is String ? data['error'] as String : "Couldn't start the call.");
+        throw StateError(data['error'] is String
+            ? data['error'] as String
+            : "Couldn't start the call.");
       }
       _callId = data['callId'] as String?;
       _maxSeconds = (data['maxSeconds'] as num?)?.toInt();
@@ -123,7 +133,10 @@ class ZackionVoiceCall extends ChangeNotifier {
 
       // Player first: on iOS the mic then sets the session to play through the speaker.
       await _player.setup();
-      final session = VoiceSession(provider: '${data['provider'] ?? 'gemini'}', token: data['token'] as String, model: '${data['model'] ?? ''}');
+      final session = VoiceSession(
+          provider: '${data['provider'] ?? 'gemini'}',
+          token: data['token'] as String,
+          model: '${data['model'] ?? ''}');
       final handlers = LiveHandlers(
         onAudio: (pcm) {
           _player.play(pcm);
@@ -144,7 +157,9 @@ class ZackionVoiceCall extends ChangeNotifier {
         onGoAway: () => _setNote('The call will end shortly.'),
         onClose: (normal) => end(normal ? null : 'The call was disconnected.'),
       );
-      final live = _connector == null ? await connectLive(session, handlers) : await connectLive(session, handlers, connector: _connector);
+      final live = _connector == null
+          ? await connectLive(session, handlers)
+          : await connectLive(session, handlers, connector: _connector);
       if (_ended) {
         await live.close();
         return;
@@ -156,13 +171,16 @@ class ZackionVoiceCall extends ChangeNotifier {
       });
       _startedAt = DateTime.now();
       _phase = VoiceCallPhase.live;
-      _ticker = Timer.periodic(const Duration(milliseconds: 250), (_) => _tick());
+      _ticker =
+          Timer.periodic(const Duration(milliseconds: 250), (_) => _tick());
       _notify();
       live.sendText('(The caller just connected. Greet them.)');
     } catch (e) {
       _fail(e is StateError
           ? e.message
-          : (e is TimeoutException ? "Couldn't connect the call. Check your internet and try again." : "Couldn't start the call."));
+          : (e is TimeoutException
+              ? "Couldn't connect the call. Check your internet and try again."
+              : "Couldn't start the call."));
     }
   }
 
@@ -189,14 +207,19 @@ class ZackionVoiceCall extends ChangeNotifier {
     _notify();
   }
 
-  Future<void> _runTool(String id, String name, Map<String, dynamic> args) async {
+  Future<void> _runTool(
+      String id, String name, Map<String, dynamic> args) async {
     var result = 'The lookup failed.';
     try {
       final res = await _http
-          .post(Uri.parse('$_endpoint/tool'), headers: _json, body: jsonEncode({'callId': _callId, 'name': name, 'args': args}))
+          .post(Uri.parse('$_endpoint/tool'),
+              headers: _json,
+              body: jsonEncode({'callId': _callId, 'name': name, 'args': args}))
           .timeout(const Duration(seconds: 20));
       final data = jsonDecode(res.body);
-      if (data is Map && data['result'] is String) result = data['result'] as String;
+      if (data is Map && data['result'] is String) {
+        result = data['result'] as String;
+      }
     } catch (_) {}
     _live?.sendToolResult(id, name, result);
   }
@@ -253,22 +276,32 @@ class ZackionVoiceCall extends ChangeNotifier {
   Future<void> _report() async {
     if (_reported || _callId == null) return;
     _reported = true;
-    final seconds = _startedAt == null ? 0 : DateTime.now().difference(_startedAt!).inMilliseconds / 1000;
+    final seconds = _startedAt == null
+        ? 0
+        : DateTime.now().difference(_startedAt!).inMilliseconds / 1000;
     try {
       await _http
-          .post(Uri.parse('$_endpoint/usage'), headers: _json, body: jsonEncode({'callId': _callId, 'seconds': seconds}))
+          .post(Uri.parse('$_endpoint/usage'),
+              headers: _json,
+              body: jsonEncode({'callId': _callId, 'seconds': seconds}))
           .timeout(const Duration(seconds: 10));
     } catch (_) {}
     var total = 0;
     final transcript = [
       for (final l in _lines)
-        if (l.text.trim().isNotEmpty && (total += l.text.trim().length) <= 20000) {'role': l.role, 'text': l.text.trim()},
+        if (l.text.trim().isNotEmpty &&
+            (total += l.text.trim().length) <= 20000)
+          {'role': l.role, 'text': l.text.trim()},
     ];
     if (!transcript.any((l) => l['role'] == 'user')) return;
-    final tail = transcript.length > 300 ? transcript.sublist(transcript.length - 300) : transcript;
+    final tail = transcript.length > 300
+        ? transcript.sublist(transcript.length - 300)
+        : transcript;
     try {
       await _http
-          .post(Uri.parse('$_endpoint/summary'), headers: _json, body: jsonEncode({'callId': _callId, 'transcript': tail}))
+          .post(Uri.parse('$_endpoint/summary'),
+              headers: _json,
+              body: jsonEncode({'callId': _callId, 'transcript': tail}))
           .timeout(const Duration(seconds: 10));
     } catch (_) {}
   }

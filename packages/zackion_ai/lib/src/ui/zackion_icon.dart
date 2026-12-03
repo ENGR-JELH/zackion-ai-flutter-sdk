@@ -7,7 +7,8 @@ import 'icon_data.dart';
 /// `emoji:<char>`), drawn exactly like the website widget.
 class ZackionIcon extends StatelessWidget {
   /// Creates the icon.
-  const ZackionIcon(this.id, {super.key, this.color = Colors.white, this.size = 24});
+  const ZackionIcon(this.id,
+      {super.key, this.color = Colors.white, this.size = 24});
 
   /// Icon id from the Style editor.
   final String id;
@@ -23,11 +24,14 @@ class ZackionIcon extends StatelessWidget {
     if (id.startsWith('emoji:')) {
       return SizedBox.square(
         dimension: size,
-        child: Center(child: Text(id.substring(6), style: TextStyle(fontSize: size * 0.92, height: 1))),
+        child: Center(
+            child: Text(id.substring(6),
+                style: TextStyle(fontSize: size * 0.92, height: 1))),
       );
     }
     final inner = zackionIconSvg[id] ?? zackionIconFallbackSvg;
-    final svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" '
+    final svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" '
         'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">$inner</svg>';
     return SvgPicture.string(
       svg,

@@ -43,7 +43,9 @@ abstract final class ZackionAI {
     GlobalKey<NavigatorState>? navigatorKey,
     ZackionVoiceCalls? voice,
   }) {
-    if (chatbotKey.trim().isEmpty) throw ArgumentError.value(chatbotKey, 'chatbotKey', 'must not be empty');
+    if (chatbotKey.trim().isEmpty) {
+      throw ArgumentError.value(chatbotKey, 'chatbotKey', 'must not be empty');
+    }
     WidgetsFlutterBinding.ensureInitialized();
     _chatbotKey = chatbotKey.trim();
     _baseUrl = baseUrl;
@@ -67,7 +69,8 @@ abstract final class ZackionAI {
   /// ZackionAI.init(chatbotKey: '...', navigatorKey: navKey);
   /// MaterialApp(navigatorKey: navKey, builder: ZackionAI.builder, ...);
   /// ```
-  static Widget builder(BuildContext context, Widget? child) => ZackionChatOverlay(child: child ?? const SizedBox.shrink());
+  static Widget builder(BuildContext context, Widget? child) =>
+      ZackionChatOverlay(child: child ?? const SizedBox.shrink());
 
   /// The key passed to [init], or null.
   static String? get chatbotKey => _chatbotKey;
@@ -75,10 +78,12 @@ abstract final class ZackionAI {
   /// The server passed to [init] (default `https://zackion-ai.com`).
   static String get baseUrl => _baseUrl;
 
-  static ({String key, String baseUrl}) _resolve(String? chatbotKey, String? baseUrl) {
+  static ({String key, String baseUrl}) _resolve(
+      String? chatbotKey, String? baseUrl) {
     final key = chatbotKey ?? _chatbotKey;
     if (key == null || key.isEmpty) {
-      throw StateError('No Zackion AI chatbot key. Call ZackionAI.init(chatbotKey: ...) in main(), or pass chatbotKey.');
+      throw StateError(
+          'No Zackion AI chatbot key. Call ZackionAI.init(chatbotKey: ...) in main(), or pass chatbotKey.');
     }
     return (key: key, baseUrl: baseUrl ?? _baseUrl);
   }
@@ -96,24 +101,38 @@ abstract final class ZackionChat {
 
   /// The shared controller for [chatbotKey] (created on first use), so the
   /// conversation survives closing and reopening the chat.
-  static ZackionChatController controller([String? chatbotKey, String? baseUrl]) {
+  static ZackionChatController controller(
+      [String? chatbotKey, String? baseUrl]) {
     final r = ZackionAI._resolve(chatbotKey, baseUrl);
-    return _controllers.putIfAbsent('${r.baseUrl}|${r.key}', () => ZackionChatController(chatbotKey: r.key, baseUrl: r.baseUrl)..init());
+    return _controllers.putIfAbsent(
+        '${r.baseUrl}|${r.key}',
+        () => ZackionChatController(chatbotKey: r.key, baseUrl: r.baseUrl)
+          ..init());
   }
 
   /// Replaces the shared controller for a key (tests only).
   @visibleForTesting
-  static void debugSetController(String chatbotKey, String baseUrl, ZackionChatController controller) =>
+  static void debugSetController(String chatbotKey, String baseUrl,
+          ZackionChatController controller) =>
       _controllers['$baseUrl|$chatbotKey'] = controller;
 
   /// Opens the chat without a `BuildContext` (from a service, a
   /// notification tap, …). Needs `ZackionAI.init(navigatorKey: ...)`.
-  static Future<void> show({String? chatbotKey, String? baseUrl, bool fullScreen = false, ZackionLinkTap? onLinkTap}) {
+  static Future<void> show(
+      {String? chatbotKey,
+      String? baseUrl,
+      bool fullScreen = false,
+      ZackionLinkTap? onLinkTap}) {
     final ctx = ZackionAI._navigatorKey?.currentContext;
     if (ctx == null) {
-      throw StateError('ZackionChat.show needs ZackionAI.init(navigatorKey: ...) and that key on your MaterialApp.');
+      throw StateError(
+          'ZackionChat.show needs ZackionAI.init(navigatorKey: ...) and that key on your MaterialApp.');
     }
-    return open(ctx, chatbotKey: chatbotKey, baseUrl: baseUrl, fullScreen: fullScreen, onLinkTap: onLinkTap);
+    return open(ctx,
+        chatbotKey: chatbotKey,
+        baseUrl: baseUrl,
+        fullScreen: fullScreen,
+        onLinkTap: onLinkTap);
   }
 
   /// Opens the chat as a bottom sheet (or a full-screen page with
@@ -130,14 +149,21 @@ abstract final class ZackionChat {
       return Navigator.of(context).push<void>(MaterialPageRoute(
         fullscreenDialog: true,
         builder: (ctx) => Scaffold(
-          body: SafeArea(child: ZackionChatView(controller: c, onLinkTap: onLinkTap, onClose: () => Navigator.of(ctx).pop())),
+          body: SafeArea(
+              child: ZackionChatView(
+                  controller: c,
+                  onLinkTap: onLinkTap,
+                  onClose: () => Navigator.of(ctx).pop())),
         ),
       ));
     }
     final cfg = c.config;
     // Dashboard "size": small / medium / large chat window.
-    final height = switch (cfg?.size) { 'small' => 0.75, 'large' => 1.0, _ => 0.9 };
-    final glow = cfg != null && cfg.chatGlowEnabled ? glowShadows(ZackionChatColors.of(cfg).chatGlow, cfg.chatGlowSize) : null;
+    final height =
+        switch (cfg?.size) { 'small' => 0.75, 'large' => 1.0, _ => 0.9 };
+    final glow = cfg != null && cfg.chatGlowEnabled
+        ? glowShadows(ZackionChatColors.of(cfg).chatGlow, cfg.chatGlowSize)
+        : null;
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -148,10 +174,17 @@ abstract final class ZackionChat {
         child: FractionallySizedBox(
           heightFactor: MediaQuery.viewInsetsOf(ctx).bottom > 0 ? 1 : height,
           child: DecoratedBox(
-            decoration: BoxDecoration(borderRadius: const BorderRadius.vertical(top: Radius.circular(20)), boxShadow: glow),
+            decoration: BoxDecoration(
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(20)),
+                boxShadow: glow),
             child: ClipRRect(
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-              child: ZackionChatView(controller: c, onLinkTap: onLinkTap, onClose: () => Navigator.of(ctx).pop()),
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(20)),
+              child: ZackionChatView(
+                  controller: c,
+                  onLinkTap: onLinkTap,
+                  onClose: () => Navigator.of(ctx).pop()),
             ),
           ),
         ),
@@ -160,6 +193,15 @@ abstract final class ZackionChat {
   }
 
   /// The chat as a widget, using the shared controller for [chatbotKey].
-  static Widget view({Key? key, String? chatbotKey, String? baseUrl, ZackionLinkTap? onLinkTap, bool showHeader = true}) =>
-      ZackionChatView(key: key, controller: controller(chatbotKey, baseUrl), onLinkTap: onLinkTap, showHeader: showHeader);
+  static Widget view(
+          {Key? key,
+          String? chatbotKey,
+          String? baseUrl,
+          ZackionLinkTap? onLinkTap,
+          bool showHeader = true}) =>
+      ZackionChatView(
+          key: key,
+          controller: controller(chatbotKey, baseUrl),
+          onLinkTap: onLinkTap,
+          showHeader: showHeader);
 }

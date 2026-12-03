@@ -172,7 +172,8 @@ class ZackionChatConfig {
   final String? voiceTitle;
 
   /// Text scale for [size] (same as the website).
-  double get fontScale => size == 'small' ? 0.85 : (size == 'large' ? 1.15 : 1.0);
+  double get fontScale =>
+      size == 'small' ? 0.85 : (size == 'large' ? 1.15 : 1.0);
 
   /// Parses the `embed-config` response.
   factory ZackionChatConfig.fromJson(Map<String, dynamic> j) {
@@ -197,7 +198,9 @@ class ZackionChatConfig {
       themeMode: str('themeMode', 'light'),
       headerTitle: str('headerTitle', 'Assistant'),
       headerGradient: headerStyle == 'gradient',
-      headerFrom: headerStyle == 'gradient' ? (parseColor(j['headerBgFrom']) ?? theme) : (headerSolid ?? theme),
+      headerFrom: headerStyle == 'gradient'
+          ? (parseColor(j['headerBgFrom']) ?? theme)
+          : (headerSolid ?? theme),
       headerTo: parseColor(j['headerBgTo']) ?? const Color(0xFF06B6D4),
       headerAngle: _num(j['headerBgAngle']) ?? 90,
       bubbleGradient: str('bubbleStyle', 'gradient') == 'gradient',
@@ -208,7 +211,8 @@ class ZackionChatConfig {
       showAiStatus: flag('showAiStatus', true),
       messageAlignment: str('messageAlignment', 'right'),
       encrypted: flag('encrypted', false),
-      encryptionKey: j['encryptionKey'] is String ? j['encryptionKey'] as String : null,
+      encryptionKey:
+          j['encryptionKey'] is String ? j['encryptionKey'] as String : null,
       leadCapture: flag('leadCapture', false),
       bookingEnabled: flag('bookingEnabled', false),
       handoffEnabled: flag('handoffEnabled', false),
@@ -229,7 +233,10 @@ class ZackionChatConfig {
       bubbleAnimation: str('bubbleAnimation', 'none'),
       mobileEnabled: flag('mobileEnabled', true),
       voiceCallEnabled: flag('voiceCallEnabled', false),
-      voiceTitle: j['voiceTitle'] is String && (j['voiceTitle'] as String).trim().isNotEmpty ? j['voiceTitle'] as String : null,
+      voiceTitle: j['voiceTitle'] is String &&
+              (j['voiceTitle'] as String).trim().isNotEmpty
+          ? j['voiceTitle'] as String
+          : null,
     );
   }
 
@@ -239,7 +246,8 @@ class ZackionChatConfig {
     return n == null || n == 0 || n.isNaN ? null : n;
   }
 
-  static double? _num(Object? v) => v is num ? v.toDouble() : (v is String ? double.tryParse(v) : null);
+  static double? _num(Object? v) =>
+      v is num ? v.toDouble() : (v is String ? double.tryParse(v) : null);
 }
 
 /// Parses `#rgb`, `#rrggbb` or `#rrggbbaa`. Returns null for anything else.

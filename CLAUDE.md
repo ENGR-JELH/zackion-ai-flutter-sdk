@@ -13,6 +13,8 @@ Run in `packages/zackion_ai` and `packages/zackion_ai_voice`:
 - Install: `flutter pub get` (also in `packages/zackion_ai/example/`)
 - Test: `flutter test`
 - Lint: `flutter analyze` (must be clean; `public_member_api_docs` is on)
+- Format: `dart format .` at the **default width** (pub.dev's score checks it). Then `dart fix --apply` for brace lints.
+- Score: `pana --no-warning .` (aim for 160/160; voice stays on `record` 6 on purpose: v7 needs Flutter 3.44)
 - Example: `cd packages/zackion_ai/example && flutter run --dart-define=ZACKION_KEY=<chatbot key>`
 - Publish check: `flutter pub publish --dry-run`. **Only the owner publishes** (`flutter pub publish`). Never run it without explicit approval.
 

@@ -16,7 +16,8 @@ class ZackionCipher {
 
   /// Encrypts [payload] (anything `jsonEncode` accepts).
   Future<String> encryptJson(Object? payload) async {
-    final box = await _algo.encrypt(utf8.encode(jsonEncode(payload)), secretKey: _key);
+    final box =
+        await _algo.encrypt(utf8.encode(jsonEncode(payload)), secretKey: _key);
     final out = BytesBuilder(copy: false)
       ..add(box.nonce)
       ..add(box.cipherText)

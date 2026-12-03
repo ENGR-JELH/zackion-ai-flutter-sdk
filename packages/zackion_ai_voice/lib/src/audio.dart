@@ -8,6 +8,9 @@ import 'package:record/record.dart' hide IosAudioCategory;
 /// Microphone: 16-bit mono PCM at 16 kHz, with echo cancellation so the
 /// assistant's voice from the speaker doesn't count as the caller talking.
 abstract class VoiceMic {
+  /// Base constructor for microphones.
+  const VoiceMic();
+
   /// Asks for the microphone permission. False if refused.
   Future<bool> requestPermission();
 
@@ -23,6 +26,9 @@ abstract class VoiceMic {
 
 /// Speaker: plays 16-bit mono PCM at 24 kHz as it arrives.
 abstract class VoicePlayer {
+  /// Base constructor for players.
+  const VoicePlayer();
+
   /// Prepares playback (call before the mic on iOS: see [RecordVoiceMic]).
   Future<void> setup();
 
@@ -38,6 +44,9 @@ abstract class VoicePlayer {
 
 /// [VoiceMic] on the `record` plugin.
 class RecordVoiceMic implements VoiceMic {
+  /// Creates the microphone.
+  RecordVoiceMic();
+
   final _rec = AudioRecorder();
   StreamSubscription<Uint8List>? _sub;
   bool _muted = false;
@@ -55,7 +64,9 @@ class RecordVoiceMic implements VoiceMic {
       noiseSuppress: true,
       autoGain: true,
       // The voice-call input path turns on the phone's own echo canceller.
-      androidConfig: AndroidRecordConfig(audioSource: AndroidAudioSource.voiceCommunication, speakerphone: true),
+      androidConfig: AndroidRecordConfig(
+          audioSource: AndroidAudioSource.voiceCommunication,
+          speakerphone: true),
       // Default options include defaultToSpeaker, so the call isn't on the earpiece.
       iosConfig: IosRecordConfig(),
     ));
@@ -80,11 +91,17 @@ class RecordVoiceMic implements VoiceMic {
 
 /// [VoicePlayer] on the `flutter_pcm_sound` plugin.
 class PcmVoicePlayer implements VoicePlayer {
+  /// Creates the player.
+  PcmVoicePlayer();
+
   bool _ready = false;
 
   @override
   Future<void> setup() async {
-    await FlutterPcmSound.setup(sampleRate: 24000, channelCount: 1, iosAudioCategory: IosAudioCategory.playAndRecord);
+    await FlutterPcmSound.setup(
+        sampleRate: 24000,
+        channelCount: 1,
+        iosAudioCategory: IosAudioCategory.playAndRecord);
     await FlutterPcmSound.setFeedThreshold(24000 ~/ 10);
     _ready = true;
   }

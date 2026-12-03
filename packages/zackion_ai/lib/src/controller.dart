@@ -49,7 +49,8 @@ class ZackionChatController extends ChangeNotifier {
     this.handoffPollInterval = const Duration(seconds: 4),
   })  : client = client ?? ZackionClient(baseUrl: baseUrl),
         _ownsClient = client == null,
-        _visitorId = visitorId != null && _idRe.hasMatch(visitorId) ? visitorId : null;
+        _visitorId =
+            visitorId != null && _idRe.hasMatch(visitorId) ? visitorId : null;
 
   /// The chatbot key this controller talks to.
   final String chatbotKey;
@@ -124,21 +125,29 @@ class ZackionChatController extends ChangeNotifier {
   /// first message, then follow-up questions from the latest AI reply.
   List<String> get suggestions {
     if (_sending || _config == null) return const [];
-    if (_messages.isEmpty) return parseWelcome(_config!.welcomeMessage).suggestions;
+    if (_messages.isEmpty) {
+      return parseWelcome(_config!.welcomeMessage).suggestions;
+    }
     final last = _messages.last;
     if (last.isUser || last.error || last.human) return const [];
     return parseSuggestions(last.displayText);
   }
 
   /// Whether the "Talk to a person" option should be offered.
-  bool get canRequestHandoff => (_config?.handoffEnabled ?? false) && _handoff == ZackionHandoffStatus.none && !_sending && _messages.isNotEmpty;
+  bool get canRequestHandoff =>
+      (_config?.handoffEnabled ?? false) &&
+      _handoff == ZackionHandoffStatus.none &&
+      !_sending &&
+      _messages.isNotEmpty;
 
   /// Text to show for message [i]: tokens removed, and the follow-up list
   /// removed from the latest reply (it is shown as chips instead).
   String displayTextAt(int i) {
     final m = _messages[i];
     final text = m.displayText;
-    if (i == _messages.length - 1 && !m.isUser && suggestions.isNotEmpty) return stripSuggestions(text);
+    if (i == _messages.length - 1 && !m.isUser && suggestions.isNotEmpty) {
+      return stripSuggestions(text);
+    }
     return text;
   }
 
@@ -181,7 +190,8 @@ class ZackionChatController extends ChangeNotifier {
       // settings this device saw, so the saved chat stays visible.
       if (!await _useCachedConfig()) {
         _status = ZackionChatStatus.error;
-        _error = 'Could not connect. Check your internet connection and try again.';
+        _error =
+            'Could not connect. Check your internet connection and try again.';
       }
     }
     _notify();
@@ -190,7 +200,8 @@ class ZackionChatController extends ChangeNotifier {
   void _applyConfig(Map<String, dynamic> data, {bool cache = false}) {
     final cfg = ZackionChatConfig.fromJson(data);
     if (!cfg.mobileEnabled) {
-      throw const ZackionException("The mobile app chat isn't included in this chatbot's plan. The owner can upgrade on zackion-ai.com/pricing.",
+      throw const ZackionException(
+          "The mobile app chat isn't included in this chatbot's plan. The owner can upgrade on zackion-ai.com/pricing.",
           statusCode: 403);
     }
     _config = cfg;
@@ -256,24 +267,33 @@ class ZackionChatController extends ChangeNotifier {
     if (cfg == null || msg.isEmpty || _sending) return;
     if (cfg.charLimit > 0 && msg.length > cfg.charLimit) return;
     // Started offline: get fresh settings (and the encryption key) first.
-    if (!_online || (cfg.encrypted && cfg.encryptionKey == null)) await _refreshConfig();
+    if (!_online || (cfg.encrypted && cfg.encryptionKey == null)) {
+      await _refreshConfig();
+    }
     final live = _config ?? cfg;
 
     _messages.add(ZackionMessage(role: ZackionRole.user, content: msg));
-    _messages.add(const ZackionMessage(role: ZackionRole.assistant, content: ''));
+    _messages
+        .add(const ZackionMessage(role: ZackionRole.assistant, content: ''));
     var replyIndex = _messages.length - 1;
     _sending = true;
     _notify();
 
     var handedOff = false;
     try {
-      await for (final u in client.sendMessage(config: live, message: msg, visitorId: await _ensureVisitorId(), conversationId: _conversationId)) {
+      await for (final u in client.sendMessage(
+          config: live,
+          message: msg,
+          visitorId: await _ensureVisitorId(),
+          conversationId: _conversationId)) {
         if (_disposed) return;
         if (u.conversationId != null) _conversationId = u.conversationId;
         if (u.handoff != null) {
           // A team member has this chat: the message went to them, no AI reply.
           handedOff = true;
-          if (replyIndex >= 0 && replyIndex < _messages.length && _messages[replyIndex].content.isEmpty) {
+          if (replyIndex >= 0 &&
+              replyIndex < _messages.length &&
+              _messages[replyIndex].content.isEmpty) {
             _messages.removeAt(replyIndex);
             replyIndex = -1;
           }
@@ -284,8 +304,12 @@ class ZackionChatController extends ChangeNotifier {
           _notify();
         }
       }
-      if (!handedOff && replyIndex >= 0 && _messages[replyIndex].content.isEmpty) {
-        _messages[replyIndex] = _messages[replyIndex].withContent('Sorry, I encountered an error. Please try again.', error: true);
+      if (!handedOff &&
+          replyIndex >= 0 &&
+          _messages[replyIndex].content.isEmpty) {
+        _messages[replyIndex] = _messages[replyIndex].withContent(
+            'Sorry, I encountered an error. Please try again.',
+            error: true);
       }
       _online = true;
     } on ZackionException catch (e) {
@@ -294,7 +318,8 @@ class ZackionChatController extends ChangeNotifier {
     } catch (_) {
       // No answer at all: most likely offline. The message stays in the chat; tap to retry.
       _online = false;
-      _replaceReply(replyIndex, "You're offline, so this message wasn't sent. Tap to try again.");
+      _replaceReply(replyIndex,
+          "You're offline, so this message wasn't sent. Tap to try again.");
     }
     if (_disposed) return;
     _sending = false;
@@ -303,41 +328,62 @@ class ZackionChatController extends ChangeNotifier {
 
     // The AI ended its reply with [[HANDOFF]]: bring in a person once for it.
     final last = _messages.length - 1;
-    if (last >= 0 && _messages[last].asksHandoff && live.handoffEnabled && !_handoffAsked.contains(last)) {
+    if (last >= 0 &&
+        _messages[last].asksHandoff &&
+        live.handoffEnabled &&
+        !_handoffAsked.contains(last)) {
       _handoffAsked.add(last);
       unawaited(requestHandoff());
     }
-    if (live.leadCapture && _conversationId != null) unawaited(client.captureLead(cfg, _conversationId!));
+    if (live.leadCapture && _conversationId != null) {
+      unawaited(client.captureLead(cfg, _conversationId!));
+    }
   }
 
   void _replaceReply(int i, String text) {
     if (i >= 0 && i < _messages.length) {
       final keep = _messages[i].content;
       // Keep a partly streamed reply; only fill an empty one with the error.
-      _messages[i] = keep.isEmpty ? _messages[i].withContent(text, error: true) : _messages[i];
+      _messages[i] = keep.isEmpty
+          ? _messages[i].withContent(text, error: true)
+          : _messages[i];
     } else {
-      _messages.add(ZackionMessage(role: ZackionRole.assistant, content: text, error: true));
+      _messages.add(ZackionMessage(
+          role: ZackionRole.assistant, content: text, error: true));
     }
   }
 
   /// Asks for a team member to join the chat (live hand-off).
   Future<void> requestHandoff() async {
     final cfg = _config;
-    if (cfg == null || !cfg.handoffEnabled || _handoff != ZackionHandoffStatus.none) return;
+    if (cfg == null ||
+        !cfg.handoffEnabled ||
+        _handoff != ZackionHandoffStatus.none) {
+      return;
+    }
     try {
-      final r = await client.requestHandoff(config: cfg, visitorId: await _ensureVisitorId(), conversationId: _conversationId);
+      final r = await client.requestHandoff(
+          config: cfg,
+          visitorId: await _ensureVisitorId(),
+          conversationId: _conversationId);
       if (r.conversationId != null) _conversationId = r.conversationId;
       // Small margin for clock differences; replies are de-duplicated by id.
-      _handoffAfter = DateTime.now().toUtc().subtract(const Duration(minutes: 2));
+      _handoffAfter =
+          DateTime.now().toUtc().subtract(const Duration(minutes: 2));
       if (r.notice != null && r.notice!.isNotEmpty) {
-        _messages.add(ZackionMessage(role: ZackionRole.assistant, content: r.notice!));
+        _messages.add(
+            ZackionMessage(role: ZackionRole.assistant, content: r.notice!));
       }
       _setHandoff(r.status);
     } on ZackionException catch (e) {
-      _messages.add(ZackionMessage(role: ZackionRole.assistant, content: e.message, error: true));
+      _messages.add(ZackionMessage(
+          role: ZackionRole.assistant, content: e.message, error: true));
     } catch (_) {
       _messages.add(const ZackionMessage(
-          role: ZackionRole.assistant, content: "Sorry, I couldn't reach the team right now. Please try again in a moment.", error: true));
+          role: ZackionRole.assistant,
+          content:
+              "Sorry, I couldn't reach the team right now. Please try again in a moment.",
+          error: true));
     }
     _notify();
     unawaited(_save());
@@ -366,15 +412,25 @@ class ZackionChatController extends ChangeNotifier {
   Future<void> _poll() async {
     final cfg = _config;
     final cid = _conversationId;
-    if (_polling || cfg == null || cid == null || _handoff == ZackionHandoffStatus.none) return;
+    if (_polling ||
+        cfg == null ||
+        cid == null ||
+        _handoff == ZackionHandoffStatus.none) {
+      return;
+    }
     _polling = true;
     try {
-      final u = await client.pollHandoff(config: cfg, conversationId: cid, visitorId: await _ensureVisitorId(), after: _handoffAfter);
+      final u = await client.pollHandoff(
+          config: cfg,
+          conversationId: cid,
+          visitorId: await _ensureVisitorId(),
+          after: _handoffAfter);
       if (_disposed) return;
       var changed = false;
       for (final m in u.messages) {
         if (!_seenTeamIds.add(m.id)) continue;
-        _messages.add(ZackionMessage(role: ZackionRole.assistant, content: m.content, human: true));
+        _messages.add(ZackionMessage(
+            role: ZackionRole.assistant, content: m.content, human: true));
         if (_viewers == 0) _unread++;
         changed = true;
         final at = DateTime.tryParse(m.at);
@@ -382,7 +438,9 @@ class ZackionChatController extends ChangeNotifier {
       }
       if (u.status == ZackionHandoffStatus.none) {
         _messages.add(ZackionMessage(
-            role: ZackionRole.assistant, content: u.notice ?? "The team member has left the chat. I'm back to help if you have more questions."));
+            role: ZackionRole.assistant,
+            content: u.notice ??
+                "The team member has left the chat. I'm back to help if you have more questions."));
         _setHandoff(ZackionHandoffStatus.none);
         changed = true;
       } else if (u.status != _handoff) {
@@ -451,7 +509,8 @@ class ZackionChatController extends ChangeNotifier {
     if (_visitorId != null) return _visitorId!;
     final rnd = Random.secure();
     const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-    _visitorId = 'visitor_${List.generate(12, (_) => chars[rnd.nextInt(chars.length)]).join()}';
+    _visitorId =
+        'visitor_${List.generate(12, (_) => chars[rnd.nextInt(chars.length)]).join()}';
     if (persist) {
       try {
         await (await _prefs())?.setString(_visitorKey, _visitorId!);
@@ -476,7 +535,9 @@ class ZackionChatController extends ChangeNotifier {
     try {
       final j = jsonDecode(raw) as Map<String, dynamic>;
       final savedAt = DateTime.tryParse('${j['savedAt']}');
-      if (savedAt == null || DateTime.now().difference(savedAt) > _savedTtl) return;
+      if (savedAt == null || DateTime.now().difference(savedAt) > _savedTtl) {
+        return;
+      }
       _conversationId = j['conversationId'] as String?;
       _messages
         ..clear()
@@ -485,7 +546,8 @@ class ZackionChatController extends ChangeNotifier {
             if (m is Map<String, dynamic>) ZackionMessage.fromJson(m)
         ]);
       _handoff = ZackionHandoffStatus.parse(j['handoff']);
-      _handoffAfter = DateTime.tryParse('${j['handoffAfter']}') ?? _handoffAfter;
+      _handoffAfter =
+          DateTime.tryParse('${j['handoffAfter']}') ?? _handoffAfter;
       // Every earlier [[HANDOFF]] was already handled.
       for (var i = 0; i < _messages.length; i++) {
         _handoffAsked.add(i);
@@ -500,8 +562,11 @@ class ZackionChatController extends ChangeNotifier {
     final p = await _prefs();
     if (p == null) return;
     try {
-      final keep = _messages.where((m) => !m.error && m.content.isNotEmpty).toList();
-      final tail = keep.length > _maxSaved ? keep.sublist(keep.length - _maxSaved) : keep;
+      final keep =
+          _messages.where((m) => !m.error && m.content.isNotEmpty).toList();
+      final tail = keep.length > _maxSaved
+          ? keep.sublist(keep.length - _maxSaved)
+          : keep;
       await p.setString(
         _chatKey,
         jsonEncode({

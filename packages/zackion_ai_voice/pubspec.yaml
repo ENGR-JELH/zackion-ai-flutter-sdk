@@ -2,7 +2,7 @@ name: zackion_ai_voice
 description: >-
   Voice calls for the zackion_ai Flutter chat. Add it to let app users talk to
   your Zackion AI chatbot by voice, the same call as on your website.
-version: 0.1.1
+version: 0.1.2
 homepage: https://zackion-ai.com
 repository: https://github.com/ENGR-JELH/zackion-ai-flutter-sdk/tree/release/0.1.0/packages/zackion_ai_voice
 issue_tracker: https://github.com/ENGR-JELH/zackion-ai-flutter-sdk/issues
@@ -22,7 +22,7 @@ dependencies:
     sdk: flutter
   zackion_ai: ^0.1.1
   http: ^1.2.0
-  record: ^6.1.0
+  record: '>=6.1.0 <8.0.0'
   flutter_pcm_sound: ^3.3.0
   web_socket_channel: ^3.0.0
 

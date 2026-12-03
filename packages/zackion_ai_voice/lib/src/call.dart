@@ -129,7 +129,10 @@ class ZackionVoiceCall extends ChangeNotifier {
       }
       _callId = data['callId'] as String?;
       _maxSeconds = (data['maxSeconds'] as num?)?.toInt();
-      if (_ended) return _report();
+      if (_ended) {
+        await _report();
+        return;
+      }
 
       // Player first: on iOS the mic then sets the session to play through the speaker.
       await _player.setup();

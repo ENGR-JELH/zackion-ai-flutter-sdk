@@ -1,7 +1,7 @@
 # zackion_ai (Flutter SDK)
 
 ## What this is
-The `zackion_ai` package on pub.dev (publisher `zackion.com`). Flutter developers paste a Zackion AI chatbot key and get the chat in their app. It is the mobile counterpart of the website widget (`../Zackion-AI/app/chatbot.js` + `components/chatbots/ChatWidget.tsx`).
+The `zackion_ai` package on pub.dev (publisher `zackion-ai.com`). Flutter developers paste a Zackion AI chatbot key and get the chat in their app. It is the mobile counterpart of the website widget (`../Zackion-AI/app/chatbot.js` + `components/chatbots/ChatWidget.tsx`).
 
 ## Stack
 - Dart / Flutter package. Min Flutter 3.27 / Dart 3.6 (`Color.withValues`).
